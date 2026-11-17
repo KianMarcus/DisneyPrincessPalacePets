@@ -1,8 +1,8 @@
+
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
-
 
 public class ImageTracker : MonoBehaviour
 {
@@ -18,12 +18,32 @@ public class ImageTracker : MonoBehaviour
 
     private string[] someArray = new string[]{"Image1", "Image2", "Image3"};
 
+    [SerializeField]
+    private GameObject portalPrefab; // Fixed spelling ('a' changed to 'e')
+
+    private GameObject spawnedPortal;
+
+    private float timeLeft; // Fixed capitalization for consistency
+
     private void Start()
     {
         if (trackedImageManager != null)
         {
             trackedImageManager.trackablesChanged.AddListener(OnImageChanged);
             SetupPrefabs();
+        }
+    }
+
+    private void Update()
+    {
+        if (spawnedPortal != null && timeLeft > 0)
+        {
+            timeLeft -= Time.deltaTime;
+
+            if (timeLeft <= 0)
+            {
+                Destroy(spawnedPortal);
+            }
         }
     }
 
@@ -63,14 +83,15 @@ public class ImageTracker : MonoBehaviour
         {
             if (trackedImage.trackingState == TrackingState.Limited || trackedImage.trackingState == TrackingState.None)
             {
-                //Disable the associated content
+                // Disable the associated content when tracking is lost
                 spawnedPrefabs[trackedImage.referenceImage.name].transform.SetParent(null);
                 spawnedPrefabs[trackedImage.referenceImage.name].SetActive(false);
             }
             else if (trackedImage.trackingState == TrackingState.Tracking)
             {
                 Debug.Log(trackedImage.gameObject.name + " is being tracked.");
-                //Enable the associated content
+                
+                // Enable the associated content
                 if(spawnedPrefabs[trackedImage.referenceImage.name].transform.parent != trackedImage.transform)
                 {
                     Debug.Log("Enabling associated content: " + spawnedPrefabs[trackedImage.referenceImage.name].name);
@@ -80,7 +101,14 @@ public class ImageTracker : MonoBehaviour
 
                     spawnedPrefabs[trackedImage.referenceImage.name].SetActive(true);
                 }
+
+                if (spawnedPortal == null && portalPrefab != null)
+                {
+                    spawnedPortal = Instantiate(portalPrefab, trackedImage.transform.position, trackedImage.transform.rotation, trackedImage.transform);
+                    timeLeft = 3f; // Reset the timer to 3 seconds
+                }
             }
         }
     }
 }
+
