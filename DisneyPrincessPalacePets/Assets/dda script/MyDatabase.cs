@@ -51,11 +51,11 @@ public string character;
             d["Level1"] = 10;
             d["Level2"] = 20;
 
-            FirebaseDatabase
-                .DefaultInstance
-                .GetReference("Gladis")
-                .Child("score")
-                .SetValueAsync(d);
+            // FirebaseDatabase
+            //     .DefaultInstance
+            //     .GetReference("Gladis")
+            //     .Child("score")
+            //     .SetValueAsync(d);
 
     }
 
@@ -73,5 +73,16 @@ public string character;
     // }
 
     //Dictionary is a key-value pair//
-    
+
+    void Update()
+    {   
+        var player = new Player("Bob", "Builder", transform.position);
+        var json = JsonUtility.ToJson(player);
+        Debug.Log(json);
+        FirebaseDatabase
+            .DefaultInstance
+            .GetReference("Bob")
+            .SetRawJsonValueAsync(json);
+        
+    }
 }

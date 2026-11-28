@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "390223590785",
+    "project_id": "disney-princess-palace-pets",
+    "storage_bucket": "disney-princess-palace-pets.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:390223590785:android:e225a09ab57e3f2863e480",
+        "android_client_info": {
+          "package_name": "com.company.PrincessPalacePets"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAhm5D-ArFJqMezI6rKTsCuSoCB2KQmMzM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

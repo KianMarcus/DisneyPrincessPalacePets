@@ -9,7 +9,7 @@ using Firebase;
 
 
 
-public class MyAuthScript : MonoBehaviour
+public class AuthScript : MonoBehaviour
 {
 
     public TMP_Text errorMessage;
