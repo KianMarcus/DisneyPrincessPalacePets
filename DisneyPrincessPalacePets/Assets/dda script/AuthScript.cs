@@ -243,4 +243,3 @@ private void AuthStateChangedHandler(object sender, EventArgs e)
     }
 }
 
-}
