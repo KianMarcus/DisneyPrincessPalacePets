@@ -1,0 +1,28 @@
+using UnityEngine;
+
+public class PetMovement : MonoBehaviour
+{
+    public float moveSpeed = 2f;
+    public float range = 5f;
+
+    Vector3 target;
+
+    void Start()
+    {
+        TargetLocation();
+    }
+
+
+    void Update()
+    {
+        transform.position = Vector3.MoveTowards(transform.position, target, moveSpeed * Time.deltaTime);
+
+        if (transform.position == target)
+            TargetLocation();        
+    }
+
+    void TargetLocation()
+    {
+        target = new Vector3(Random.Range(-range, range), transform.position.y, Random.Range(-range, range));
+    }
+}
