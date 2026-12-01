@@ -9,7 +9,7 @@ using Firebase;
 
 
 
-public class AuthScript : MonoBehaviour
+public class AuthManager : MonoBehaviour
 {
 
     public TMP_Text errorMessage;
@@ -17,6 +17,8 @@ public class AuthScript : MonoBehaviour
     public TMP_InputField email;
 
     public TMP_InputField password;
+
+    public GameObject errorPanel;
 
 public void Start()
 {
@@ -80,6 +82,8 @@ private void AuthStateChangedHandler(object sender, EventArgs e)
 
                         var firebaseException = task.Exception.GetBaseException() as FirebaseException;
                         var authError = (AuthError)firebaseException.ErrorCode;
+
+                        errorPanel.SetActive(true);
 
                         switch (authError)
                         {
@@ -148,6 +152,8 @@ private void AuthStateChangedHandler(object sender, EventArgs e)
 
                     var firebaseException = task.Exception.GetBaseException() as FirebaseException;
                     var authError = (AuthError)firebaseException.ErrorCode;
+
+                    errorPanel.SetActive(true);
 
                     switch (authError)
                     {
