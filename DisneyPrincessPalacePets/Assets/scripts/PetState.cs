@@ -2,11 +2,31 @@ using UnityEngine;
 
 public class PetState : MonoBehaviour
 {
+    PetMovement petMovement;
+    PetHunger petHunger;
 
+    public float hunger = 100f;
+    public float hungerdrop = 5f;
     public void Start()
     {
+        petMovement = GetComponent<PetMovement>();
+        petHunger = GetComponent<PetHunger>();
+
         SetState(State.Idle);
     }
+
+    public void Update()
+    {
+        if (state == State.Idle || state == State.Walking)
+        {
+            hunger -= hungerdrop * Time.deltaTime;
+        }
+
+        ChangetoHungry();
+        ChangetoIdle();
+
+    }
+
     public State state;
     public enum State
     {
@@ -14,7 +34,7 @@ public class PetState : MonoBehaviour
         Walking,
         Hungry,
         Bored,
-        Sleeping,
+        Dirty,
 
     }
 
@@ -25,19 +45,20 @@ public class PetState : MonoBehaviour
         switch (newState)
         {
             case State.Idle:
-                // Implement logic for Idle state
+                petMovement.enabled = false;
                 break;
             case State.Walking:
-                // Implement logic for Walking state
+                petMovement.enabled = true;
                 break;
             case State.Hungry:
-                // Implement logic for Hungry state
+                petMovement.enabled = false;
+                petHunger.Order();
                 break;
             case State.Bored:
-                // Implement logic for Bored state
+                petMovement.enabled = false;
                 break;
-            case State.Sleeping:
-                // Implement logic for Sleeping state
+            case State.Dirty:
+                petMovement.enabled = false;
                 break;
         }
 
@@ -46,24 +67,22 @@ public class PetState : MonoBehaviour
 
     }
 
+    public void ChangetoHungry()
+    {
+        if (state != State.Hungry && hunger <= 20f)
+        {
+            SetState(State.Hungry);
+        }
+    }
+
     public void ChangetoIdle()
     {
-        Debug.Log("Changing to Idle state");
+        if (state == State.Hungry && petHunger.isFull == true)
+        {
+            hunger = 100f;
+            SetState(State.Idle);
+        }
     }
 
-    public void ChangeToWalking()
-    {
-        Debug.Log("Changing to walking state");
-    }
-    
-    public void ChangeToHungry()
-    {
-        Debug.Log("Changing to hungry state");
-    }
-
-    public void ChangeToBored()
-    {
-        Debug.Log("Changing to bored state");
-    }
 
 }

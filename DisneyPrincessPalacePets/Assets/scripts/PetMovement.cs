@@ -7,6 +7,8 @@ public class PetMovement : MonoBehaviour
 
     Vector3 target;
 
+
+
     void Start()
     {
         TargetLocation();
@@ -14,15 +16,18 @@ public class PetMovement : MonoBehaviour
 
 
     void Update()
-    {
+    {   
+
         transform.position = Vector3.MoveTowards(transform.position, target, moveSpeed * Time.deltaTime);
 
         if (transform.position == target)
-            TargetLocation();        
+            TargetLocation();      
     }
 
-    void TargetLocation()
+    public void TargetLocation()
     {
         target = new Vector3(Random.Range(-range, range), transform.position.y, Random.Range(-range, range));
     }
+
+
 }
