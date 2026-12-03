@@ -14,11 +14,15 @@ public class AuthManager : MonoBehaviour
 
     public TMP_Text errorMessage;
 
-    public TMP_InputField email;
+    public TMP_InputField emailSignup;
 
-    public TMP_InputField password;
+    public TMP_InputField passwordSignup;
+    public TMP_InputField emailLogin;
+    public TMP_InputField passwordLogin;
 
     public GameObject errorPanel;
+
+    public PanelManager panelManager;
 
 public void Start()
 {
@@ -42,27 +46,9 @@ private void AuthStateChangedHandler(object sender, EventArgs e)
 
 
 
-    private bool CheckInputs()
+    public void ShowWelcome()
     {
-
-
-        if (email.text.Length == 0)
-        {
-            errorMessage.text = "Email is empty";
-            return false;
-        }
-        else if (password.text.Length == 0)
-        {
-            errorMessage.text = "Password is empty";
-            return false;
-        }
-        else if (password.text.Length < 6)
-        {
-            errorMessage.text = "Password must be at least 6 characters";
-            return false;
-        }
-        return true;
-        
+        panelManager.ShowWelcome();
     }
 
     public void Signup()
@@ -72,7 +58,7 @@ private void AuthStateChangedHandler(object sender, EventArgs e)
 
             FirebaseAuth
                 .DefaultInstance
-                .CreateUserWithEmailAndPasswordAsync(email.text, password.text)
+                .CreateUserWithEmailAndPasswordAsync(emailSignup.text, passwordSignup.text)
                 .ContinueWithOnMainThread(task =>
                 {
                     if (task.IsFaulted)
@@ -89,6 +75,7 @@ private void AuthStateChangedHandler(object sender, EventArgs e)
                         {
                             case AuthError.MissingEmail:
                                 errorMessage.text = "Missing Email";
+                                Debug.Log("Missing Email");
                                 break;
                             case AuthError.MissingPassword:
                                 errorMessage.text = "Missing Password";
@@ -121,9 +108,9 @@ private void AuthStateChangedHandler(object sender, EventArgs e)
                         //get the user
                         var user = task.Result.User;
                         errorMessage.text = "Sign up successful";
-
+                        ShowWelcome();
                         //create new player profile
-                        var player = new Player(email.text, "Noob", transform.position);
+                        var player = new Player(emailSignup.text, "Noob", transform.position);
 
                         //convert the player object to JSON
                         var json = JsonUtility.ToJson(player);
@@ -142,7 +129,7 @@ private void AuthStateChangedHandler(object sender, EventArgs e)
         //if (CheckInputs() == false) return;
 
         FirebaseAuth.DefaultInstance
-            .SignInWithEmailAndPasswordAsync(email.text, password.text)
+            .SignInWithEmailAndPasswordAsync(emailLogin.text, passwordLogin.text)
             .ContinueWithOnMainThread(task =>
             {
                 if (task.IsFaulted)
@@ -159,6 +146,7 @@ private void AuthStateChangedHandler(object sender, EventArgs e)
                     {
                         case AuthError.MissingEmail:
                             errorMessage.text = "Missing Email";
+                            Debug.Log("Missing Email");
                             break;
                         case AuthError.MissingPassword:
                             errorMessage.text = "Missing Password";
@@ -181,7 +169,7 @@ private void AuthStateChangedHandler(object sender, EventArgs e)
 
                     }
                 }
-                if (task.IsCanceled)
+                else if (task.IsCanceled)
                 {
                     errorMessage.text = "Login canceled";
                 }
@@ -190,6 +178,7 @@ private void AuthStateChangedHandler(object sender, EventArgs e)
                     //get the user
                     var user = task.Result.User;
                     errorMessage.text = "Login successful";
+                    ShowWelcome();
 
                     //load the player profile from the database
                     FirebaseDatabase.DefaultInstance
@@ -216,15 +205,18 @@ private void AuthStateChangedHandler(object sender, EventArgs e)
 
     public void ForgetPassword()
     {
-        if (email.text.Length == 0)
+        if (emailLogin.text.Length == 0)
         {
             errorMessage.text = "Email is empty";
+            errorPanel.SetActive(true);
             return;
         }
         FirebaseAuth.DefaultInstance
-            .SendPasswordResetEmailAsync(email.text)
+            .SendPasswordResetEmailAsync(emailLogin.text)
             .ContinueWithOnMainThread(task =>
             {
+                errorPanel.SetActive(true);
+
                 if (task.IsFaulted)
                 {
                     Debug.Log(task.Exception);
