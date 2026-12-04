@@ -8,6 +8,8 @@ using Firebase.Extensions;
 
 public class XPManager : MonoBehaviour
 {
+    public static XPManager Instance;
+
     private DatabaseReference dbRef;
     private FirebaseAuth auth;
     private bool isInitialized;
@@ -16,6 +18,18 @@ public class XPManager : MonoBehaviour
 
     public int currentXP = 0;
     public int currentLevel = 1;
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        DontDestroyOnLoad(gameObject);
+        Instance = this;
+    }
 
     private void Start()
     {
