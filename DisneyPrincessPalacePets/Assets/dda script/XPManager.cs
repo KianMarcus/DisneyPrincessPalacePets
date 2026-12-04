@@ -2,78 +2,162 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Firebase;
+using Firebase.Auth;
 using Firebase.Database;
 using Firebase.Extensions;
 
 public class XPManager : MonoBehaviour
 {
     private DatabaseReference dbRef;
-    private bool isInitialized = false;
+    private FirebaseAuth auth;
+    private bool isInitialized;
+    private string loadedUserId;
+    private string loadingUserId;
 
     public int currentXP = 0;
     public int currentLevel = 1;
 
-    // Replace with FirebaseAuth.DefaultInstance.CurrentUser.UserId once login is added
-    private string userId = "player_01";
-
-    void Start()
+    private void Start()
     {
-        FirebaseApp.CheckAndFixDependenciesAsync().ContinueWithOnMainThread(task => {
-            if (task.Result == DependencyStatus.Available)
+        auth = FirebaseAuth.DefaultInstance;
+        auth.StateChanged += AuthStateChangedHandler;
+        
+
+        FirebaseApp.CheckAndFixDependenciesAsync().ContinueWithOnMainThread(task =>
+        {
+            if (task.IsFaulted || task.IsCanceled)
             {
-                dbRef = FirebaseDatabase.DefaultInstance.RootReference;
-                isInitialized = true;
-                LoadPlayerXP();
+                Debug.LogError("Could not check Firebase dependencies: " + task.Exception);
+                return;
             }
-            else
+
+            if (task.Result != DependencyStatus.Available)
             {
                 Debug.LogError("Could not resolve Firebase dependencies: " + task.Result);
+                return;
             }
+
+            dbRef = FirebaseDatabase.DefaultInstance.RootReference;
+            isInitialized = true;
+            Debug.Log("Firebase initialized for XP manager.");
+            LoadPlayerXP();
         });
     }
 
-    // 1. Load XP & Level safely
+    private void OnDestroy()
+    {
+        if (auth != null)
+            auth.StateChanged -= AuthStateChangedHandler;
+    }
+
+    private void AuthStateChangedHandler(object sender, EventArgs e)
+    {
+        var user = auth.CurrentUser;
+        if (user == null)
+        {
+            loadedUserId = null;
+            loadingUserId = null;
+            currentXP = 0;
+            currentLevel = 1;
+            return;
+        }
+
+        Debug.Log("XP manager detected signed-in user: " + user.UserId);
+        if (isInitialized && loadedUserId != user.UserId && loadingUserId != user.UserId)
+            LoadPlayerXP();
+    }
+
     public void LoadPlayerXP()
     {
-        if (!isInitialized) return;
+        if (!isInitialized)
+        {
+            Debug.LogWarning("Cannot load XP: Firebase is not ready yet.");
+            return;
+        }
 
+        var user = auth.CurrentUser;
+        if (user == null)
+        {
+            Debug.LogWarning("Cannot load XP: no user is signed in.");
+            return;
+        }
+
+        string userId = user.UserId;
+        if (loadedUserId == userId || loadingUserId == userId)
+            return;
+
+        loadingUserId = userId;
         dbRef.Child("users").Child(userId).GetValueAsync().ContinueWithOnMainThread(task =>
         {
             if (task.IsFaulted || task.IsCanceled)
             {
+                loadingUserId = null;
                 Debug.LogError("Failed to load XP: " + task.Exception);
+                return;
+            }
+
+            if (auth.CurrentUser == null || auth.CurrentUser.UserId != userId)
+            {
+                loadingUserId = null;
                 return;
             }
 
             DataSnapshot snapshot = task.Result;
             if (snapshot.Exists)
             {
-                // Safe parsing in case one field is missing in the JSON tree
                 if (snapshot.Child("xp").Exists)
                     currentXP = Convert.ToInt32(snapshot.Child("xp").Value);
 
                 if (snapshot.Child("level").Exists)
                     currentLevel = Convert.ToInt32(snapshot.Child("level").Value);
-
-                Debug.Log($"Loaded -> Level: {currentLevel} | XP: {currentXP}");
             }
             else
             {
-                // First-time player: initialize default values
-                SaveXPToDatabase(0, 1);
+                currentXP = 0;
+                currentLevel = 1;
+                SaveXPToDatabase(userId, currentXP, currentLevel);
             }
+
+            loadedUserId = userId;
+            loadingUserId = null;
+            Debug.Log($"Loaded -> Level: {currentLevel} | XP: {currentXP}");
         });
     }
 
-    // 2. Award XP using an atomic Transaction (prevents rapid clicks from overwriting each other)
-    public void AddXP(int amountEarned)
+    public void SavePlayerXP()
     {
-        if (!isInitialized)
+        var user = auth != null ? auth.CurrentUser : null;
+        if (!isInitialized || user == null)
         {
-            Debug.LogWarning("Firebase is not ready yet!");
+            Debug.LogError("Cannot save XP: Firebase is not ready or no user is signed in.");
             return;
         }
 
+        if (loadedUserId != user.UserId)
+        {
+            Debug.LogWarning("Cannot save XP: player progress has not finished loading.");
+            return;
+        }
+
+        SaveXPToDatabase(user.UserId, currentXP, currentLevel);
+    }
+
+    public void AddXP(int amountEarned)
+    {
+        var user = auth != null ? auth.CurrentUser : null;
+        if (!isInitialized || user == null)
+        {
+            Debug.LogWarning("Cannot add XP: Firebase is not ready or no user is signed in.");
+            return;
+        }
+
+        if (loadedUserId != user.UserId)
+        {
+            Debug.LogWarning("Cannot add XP: player progress has not finished loading.");
+            return;
+        }
+
+        string userId = user.UserId;
         DatabaseReference userRef = dbRef.Child("users").Child(userId);
         int previousLevel = currentLevel;
 
@@ -81,9 +165,7 @@ public class XPManager : MonoBehaviour
         {
             Dictionary<string, object> userData = mutableData.Value as Dictionary<string, object>;
             if (userData == null)
-            {
                 userData = new Dictionary<string, object>();
-            }
 
             int dbXP = userData.ContainsKey("xp") ? Convert.ToInt32(userData["xp"]) : 0;
             int updatedXP = dbXP + amountEarned;
@@ -91,34 +173,34 @@ public class XPManager : MonoBehaviour
 
             userData["xp"] = updatedXP;
             userData["level"] = updatedLevel;
-
             mutableData.Value = userData;
             return TransactionResult.Success(mutableData);
-
         }).ContinueWithOnMainThread(task =>
         {
             if (task.IsFaulted || task.IsCanceled)
             {
-                Debug.LogError("XP Transaction failed: " + task.Exception);
+                Debug.LogError("XP transaction failed: " + task.Exception);
                 return;
             }
 
-            DataSnapshot snapshot = task.Result;
-            if (snapshot.Exists)
-            {
-                currentXP = Convert.ToInt32(snapshot.Child("xp").Value);
-                currentLevel = Convert.ToInt32(snapshot.Child("level").Value);
+            if (auth.CurrentUser == null || auth.CurrentUser.UserId != userId)
+                return;
 
-                if (currentLevel > previousLevel)
-                {
-                    Debug.Log("LEVEL UP! Reached Level " + currentLevel);
-                }
-                Debug.Log($"Saved -> Level: {currentLevel}, XP: {currentXP}");
-            }
+            DataSnapshot snapshot = task.Result;
+            if (!snapshot.Exists)
+                return;
+
+            currentXP = Convert.ToInt32(snapshot.Child("xp").Value);
+            currentLevel = Convert.ToInt32(snapshot.Child("level").Value);
+
+            if (currentLevel > previousLevel)
+                Debug.Log("LEVEL UP! Reached Level " + currentLevel);
+
+            Debug.Log($"Saved -> Level: {currentLevel}, XP: {currentXP}");
         });
     }
 
-    private void SaveXPToDatabase(int xp, int level)
+    private void SaveXPToDatabase(string userId, int xp, int level)
     {
         Dictionary<string, object> userData = new Dictionary<string, object>
         {
@@ -129,8 +211,12 @@ public class XPManager : MonoBehaviour
         dbRef.Child("users").Child(userId).UpdateChildrenAsync(userData).ContinueWithOnMainThread(task =>
         {
             if (task.IsFaulted || task.IsCanceled)
+            {
                 Debug.LogError("Save failed: " + task.Exception);
+                return;
+            }
+
+            Debug.Log($"Progress saved -> Level: {level} | XP: {xp}");
         });
     }
 }
-

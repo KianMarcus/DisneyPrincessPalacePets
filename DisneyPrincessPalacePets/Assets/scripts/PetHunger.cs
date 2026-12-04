@@ -9,9 +9,12 @@ public class PetHunger : MonoBehaviour
 
     public void Order()
     {
-        chicken = Random.Range(1, 6);
-        fish = Random.Range(1, 6);
-        egg = Random.Range(1, 6);
+        chicken = Random.Range(1, 4);
+        Debug.Log("Chicken requirement: " + chicken);
+        fish = Random.Range(1, 4);
+        Debug.Log("Fish requirement: " + fish);
+        egg = Random.Range(1, 4);
+        Debug.Log("Egg requirement: " + egg);
         isFull = false;
     }
 

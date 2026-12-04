@@ -6,7 +6,7 @@ public class PanelManager : MonoBehaviour
     public GameObject SignupPanel;
     public GameObject WelcomePanel;
     public GameObject GamePanel;
-    public GameObject LogoutPanel;
+    public GameObject SettingsPanel;
 
     public void ShowLogin()
     {
@@ -14,7 +14,7 @@ public class PanelManager : MonoBehaviour
         SignupPanel.SetActive(false);
         WelcomePanel.SetActive(false);
         GamePanel.SetActive(false);
-        LogoutPanel.SetActive(false);
+        SettingsPanel.SetActive(false);
     }
 
     public void ShowSignup()
@@ -23,7 +23,7 @@ public class PanelManager : MonoBehaviour
         SignupPanel.SetActive(true);
         WelcomePanel.SetActive(false);
         GamePanel.SetActive(false);
-        LogoutPanel.SetActive(false);
+        SettingsPanel.SetActive(false);
     }
 
     public void ShowWelcome()
@@ -32,7 +32,7 @@ public class PanelManager : MonoBehaviour
         SignupPanel.SetActive(false);
         WelcomePanel.SetActive(true);
         GamePanel.SetActive(false);
-        LogoutPanel.SetActive(false);
+        SettingsPanel.SetActive(false);
     }
 
     public void ShowGame()
@@ -41,14 +41,14 @@ public class PanelManager : MonoBehaviour
         SignupPanel.SetActive(false);
         WelcomePanel.SetActive(false);
         GamePanel.SetActive(true);
-        LogoutPanel.SetActive(false);
+        SettingsPanel.SetActive(false);
     }
-    public void ShowLogout()
+    public void ShowSettings()
     {
         LoginPanel.SetActive(false);
         SignupPanel.SetActive(false);
         WelcomePanel.SetActive(false);
         GamePanel.SetActive(false);
-        LogoutPanel.SetActive(true);
+        SettingsPanel.SetActive(true);
     }
 }

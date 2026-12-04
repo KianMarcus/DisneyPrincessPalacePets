@@ -4,7 +4,6 @@ using Firebase.Extensions;
 using TMPro;
 using Firebase.Auth;
 using System;
-using UnityEngine.SceneManagement;
 using Firebase;
 
 
@@ -13,15 +12,11 @@ public class AuthManager : MonoBehaviour
 {
 
     public TMP_Text errorMessage;
-
     public TMP_InputField emailSignup;
-
     public TMP_InputField passwordSignup;
     public TMP_InputField emailLogin;
     public TMP_InputField passwordLogin;
-
     public GameObject errorPanel;
-
     public PanelManager panelManager;
 
 public void Start()
@@ -108,9 +103,10 @@ private void AuthStateChangedHandler(object sender, EventArgs e)
                         //get the user
                         var user = task.Result.User;
                         errorMessage.text = "Sign up successful";
+                        Debug.Log("Signup successful for user: " + user.UserId);
                         ShowWelcome();
                         //create new player profile
-                        var player = new Player(emailSignup.text, "Noob", transform.position);
+                        var player = new Player(emailSignup.text, "Princess", transform.position, 1);
 
                         //convert the player object to JSON
                         var json = JsonUtility.ToJson(player);
@@ -118,7 +114,18 @@ private void AuthStateChangedHandler(object sender, EventArgs e)
                         FirebaseDatabase.DefaultInstance
                             .GetReference("players")
                             .Child(user.UserId)
-                            .SetRawJsonValueAsync(json);
+                            .Child("XPlevel")
+                            .SetRawJsonValueAsync(json)
+                            .ContinueWithOnMainThread(saveTask =>
+                            {
+                                if (saveTask.IsFaulted || saveTask.IsCanceled)
+                                {
+                                    Debug.LogError("Failed to create player profile: " + saveTask.Exception);
+                                    return;
+                                }
+
+                                Debug.Log("Player profile created for user: " + user.UserId);
+                            });
 
                     }
                 });
@@ -178,12 +185,14 @@ private void AuthStateChangedHandler(object sender, EventArgs e)
                     //get the user
                     var user = task.Result.User;
                     errorMessage.text = "Login successful";
+                    Debug.Log("Login successful for user: " + user.UserId);
                     ShowWelcome();
 
                     //load the player profile from the database
                     FirebaseDatabase.DefaultInstance
                         .GetReference("players")
                         .Child(user.UserId)
+                        .Child("XPlevel")
                         .GetValueAsync()
                         .ContinueWithOnMainThread(task =>
                         {
@@ -196,6 +205,7 @@ private void AuthStateChangedHandler(object sender, EventArgs e)
                             {
                                 var json = task.Result.GetRawJsonValue();
                                 var player = JsonUtility.FromJson<Player>(json);
+                                Debug.Log("Player profile loaded for user: " + user.UserId);
                             }
                         });
                 }
@@ -230,14 +240,63 @@ private void AuthStateChangedHandler(object sender, EventArgs e)
                 {
 
                     errorMessage.text = "Password reset email sent";
+                    Debug.Log("Password reset email sent.");
                 }
             });            
 
     }
 
+    public void SavePlayer()
+    {
+        Debug.Log("Save clicked");
+
+        var user = FirebaseAuth.DefaultInstance.CurrentUser;
+        if (user == null)
+        {
+            Debug.LogError("Cannot save player: no user is signed in.");
+            return;
+        }
+
+        var xpManager = FindFirstObjectByType<XPManager>();
+        if (xpManager == null)
+        {
+            Debug.LogError("Cannot save progress: no XPManager exists in the scene.");
+            return;
+        }
+
+        xpManager.SavePlayerXP();
+    }
+
+    public void DeletePlayer()
+    {
+        Debug.Log("Delete clicked");
+
+        var user = FirebaseAuth.DefaultInstance.CurrentUser;
+        if (user == null)
+        {
+            Debug.LogError("Cannot delete player: no user is signed in.");
+            return;
+        }
+
+        FirebaseDatabase.DefaultInstance
+            .GetReference("players")
+            .Child(user.UserId)
+            .RemoveValueAsync()
+            .ContinueWithOnMainThread(task =>
+            {
+                if (task.IsFaulted || task.IsCanceled)
+                {
+                    Debug.LogError("Delete failed: " + task.Exception);
+                    return;
+                }
+
+                Debug.Log("Player deleted.");
+            });
+    }
     public void SignOut()
     {
         FirebaseAuth.DefaultInstance.SignOut();
+        Debug.Log("User signed out.");
     }
 }
 
