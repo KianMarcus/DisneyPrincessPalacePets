@@ -4,13 +4,28 @@ public class PetState : MonoBehaviour
 {
     PetMovement petMovement;
     PetHunger petHunger;
+    PetClean petClean;
+
+    PetPlay petPlay;
 
     public float hunger = 100f;
     public float hungerdrop = 5f;
+    
+    public float cleanliness = 100f;
+    public float cleandrop = 2f;
+
+    public float boredom = 100f;
+    public float boredrop = 1f;
+    
+    public float stateTimer = 0f;
+    public float idleTime = 1f;
+    public float walkTime = 3f;
     public void Start()
     {
         petMovement = GetComponent<PetMovement>();
         petHunger = GetComponent<PetHunger>();
+        petClean = GetComponent<PetClean>();
+        petPlay = GetComponent<PetPlay>();
 
         SetState(State.Idle);
     }
@@ -22,8 +37,23 @@ public class PetState : MonoBehaviour
             hunger -= hungerdrop * Time.deltaTime;
         }
 
+        if (state == State.Idle || state == State.Walking)
+        {
+            cleanliness -= cleandrop * Time.deltaTime;
+        }
+
+        if (state == State.Idle || state == State.Walking)
+        {
+            boredom -= boredrop * Time.deltaTime;
+        }
+
+        stateTimer += Time.deltaTime;
+
         ChangetoHungry();
         ChangetoIdle();
+        ChangetoDirty();
+        ChangetoBored();
+        ChangeToWalking();
 
     }
 
@@ -41,6 +71,7 @@ public class PetState : MonoBehaviour
     public void SetState(State newState)
     {
         state = newState;
+        stateTimer = 0f;
 
         switch (newState)
         {
@@ -56,13 +87,15 @@ public class PetState : MonoBehaviour
                 break;
             case State.Bored:
                 petMovement.enabled = false;
+                petPlay.enabled = true;
                 break;
             case State.Dirty:
                 petMovement.enabled = false;
+                petClean.enabled = true;
+                petClean.MakeDirty();
                 break;
         }
 
-        // Implement state change logic here
         Debug.Log($"Pet state changed to: {newState}");
 
     }
@@ -82,7 +115,49 @@ public class PetState : MonoBehaviour
             hunger = 100f;
             SetState(State.Idle);
         }
+        if (state == State.Dirty && petClean.isClean == true)
+        {
+            cleanliness = 100f;
+            SetState(State.Idle);
+        }
+
+        if (state == State.Bored && petPlay.isEntertained == true)
+        {
+            boredom = 100f;
+            petPlay.isEntertained = false;
+            petPlay.enabled = false;
+            SetState(State.Idle);
+        }
+
+        if (state == State.Walking && stateTimer >= walkTime)
+        {
+            SetState(State.Idle);
+        }
     }
 
+    public void ChangetoDirty()
+    {
+        if (state != State.Dirty && cleanliness <= 20f)
+        {
+            SetState(State.Dirty);
+        }
+    }
 
+    public void ChangetoBored()
+    {
+        if (state != State.Bored && boredom <= 20f)
+        {
+            SetState(State.Bored);
+        }
+    }
+
+    public void ChangeToWalking()
+    {
+        if (state == State.Idle && stateTimer >= idleTime)
+        {
+            SetState(State.Walking);
+        }
+    }
 }
+
+
