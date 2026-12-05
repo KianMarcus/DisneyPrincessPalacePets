@@ -1,11 +1,10 @@
 using UnityEngine;
-
 public class PetPlay : MonoBehaviour
 {
     public bool toyNear = false;
     public bool isEntertained = false;
     public ParticleSystem heartBurst;
-
+    public BarUI barUI;
     void OnTriggerEnter(Collider other)
     {
         if (other.gameObject.tag == "Toy" && enabled == true)
@@ -15,6 +14,7 @@ public class PetPlay : MonoBehaviour
             heartBurst.Play();
             Destroy(other.gameObject);
             isEntertained = true;
+            barUI.slider.value += 25;
         }
     }
 

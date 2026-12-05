@@ -4,18 +4,19 @@ using UnityEngine.UI;
 
 public class BarUI : MonoBehaviour
 {
-    Slider slider;
+public Slider slider;
 
     void Awake()
     {
         slider = GetComponent<Slider>();
         slider.value = 0;
+        slider.maxValue = 100;
     }
 
-    public void SetSliderValuePercentage(float percentage)
-    {
-        slider.value += slider.maxValue * percentage;
-    } 
+    // public void SetSliderValuePercentage(float percentage)
+    // {
+    //     slider.value += slider.maxValue * percentage;
+    // } 
 
     private void BarFull()
     {

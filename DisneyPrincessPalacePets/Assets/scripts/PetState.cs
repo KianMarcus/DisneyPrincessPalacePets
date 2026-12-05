@@ -20,6 +20,8 @@ public class PetState : MonoBehaviour
     public float stateTimer = 0f;
     public float idleTime = 1f;
     public float walkTime = 3f;
+
+    public BarUI barUI;
     public void Start()
     {
         petMovement = GetComponent<PetMovement>();

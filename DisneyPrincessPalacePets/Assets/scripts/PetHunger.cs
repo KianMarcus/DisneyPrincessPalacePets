@@ -3,38 +3,38 @@ using UnityEngine;
 public class PetHunger : MonoBehaviour
 {
     public bool isFull;
-    public int chicken;
-    public int fish;
-    public int egg;
-
+    public int lettuce;
+    public int carrot;
+    public int spinach;
+    public BarUI barUI;
     public void Order()
     {
-        chicken = Random.Range(1, 4);
-        Debug.Log("Chicken requirement: " + chicken);
-        fish = Random.Range(1, 4);
-        Debug.Log("Fish requirement: " + fish);
-        egg = Random.Range(1, 4);
-        Debug.Log("Egg requirement: " + egg);
+        lettuce = Random.Range(1, 4);
+        Debug.Log("lettuce requirement: " + lettuce);
+        carrot = Random.Range(1, 4);
+        Debug.Log("carrot requirement: " + carrot);
+        spinach = Random.Range(1, 4);
+        Debug.Log("spinach requirement: " + spinach);
         isFull = false;
     }
 
     void OnTriggerEnter(Collider other)
     {
-        if (other.gameObject.tag == "Chicken")
+        if (other.gameObject.tag == "lettuce")
         {
-            chicken -=1;
+            lettuce -=1;
             Destroy(other.gameObject);
 
         }
-        else if (other.gameObject.tag == "Fish")
+        else if (other.gameObject.tag == "carrot")
         {
-            fish -=1;
+            carrot -=1;
             Destroy(other.gameObject);
 
         }
-        else if (other.gameObject.tag == "Egg")
+        else if (other.gameObject.tag == "spinach")
         {
-            egg -=1;
+            spinach -=1;
             Destroy(other.gameObject);
 
         }
@@ -43,23 +43,24 @@ public class PetHunger : MonoBehaviour
 
     void CheckRequirements()
     {
-        if (chicken <= 0)
+        if (lettuce <= 0)
         {
-            Debug.Log("Chicken requirement met!");
+            Debug.Log("lettuce requirement met!");
         }
-        if (fish <= 0)
+        if (carrot <= 0)
         {
-            Debug.Log("Fish requirement met!");
+            Debug.Log("carrot requirement met!");
         }
-        if (egg <= 0)
+        if (spinach <= 0)
         {
-            Debug.Log("Egg requirement met!");
+            Debug.Log("spinach requirement met!");
         }
 
-        if (chicken <= 0 && fish <= 0 && egg <= 0)
+        if (lettuce <= 0 && carrot <= 0 && spinach <= 0)
         {
             Debug.Log("All requirements met! Pet is full!");
             isFull = true;
+            barUI.slider.value += 25;
         }
     }
     

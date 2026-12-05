@@ -8,7 +8,8 @@ public class PetClean : MonoBehaviour
     public int germCount = 0;
     public int germsLeft = 5;
     public bool isClean = false;
-
+    public BarUI barUI;
+    
     public void MakeDirty()
     {
         germCount = 0;
@@ -39,6 +40,8 @@ public class PetClean : MonoBehaviour
         {
             isClean = true;
             Debug.Log("clean = true");
+
+            barUI.slider.value += 25;
         }
     }
 }
