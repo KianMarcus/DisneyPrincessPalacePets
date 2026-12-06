@@ -717,7 +717,7 @@ GameObject:
   - component: {fileID: 535780484}
   m_Layer: 0
   m_Name: Egg
-  m_TagString: Egg
+  m_TagString: spinach
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1177,7 +1177,7 @@ GameObject:
   - component: {fileID: 1170108637}
   m_Layer: 0
   m_Name: Fish
-  m_TagString: Fish
+  m_TagString: carrot
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -6330,7 +6330,7 @@ GameObject:
   - component: {fileID: 2020145531}
   m_Layer: 0
   m_Name: Chicken
-  m_TagString: Chicken
+  m_TagString: lettuce
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -6451,6 +6451,7 @@ MonoBehaviour:
   germCount: 0
   germsLeft: 5
   isClean: 0
+  barUI: {fileID: 0}
 --- !u!54 &2054838526
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -6493,6 +6494,7 @@ MonoBehaviour:
   toyNear: 0
   isEntertained: 0
   heartBurst: {fileID: 1282732034}
+  barUI: {fileID: 0}
 --- !u!114 &2054838528
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6506,9 +6508,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PetHunger
   isFull: 0
-  chicken: 0
-  fish: 0
-  egg: 0
+  lettuce: 0
+  carrot: 0
+  spinach: 0
+  barUI: {fileID: 0}
 --- !u!114 &2054838529
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6544,6 +6547,7 @@ MonoBehaviour:
   stateTimer: 0
   idleTime: 1
   walkTime: 3
+  barUI: {fileID: 0}
   state: 0
 --- !u!4 &2054838535 stripped
 Transform:

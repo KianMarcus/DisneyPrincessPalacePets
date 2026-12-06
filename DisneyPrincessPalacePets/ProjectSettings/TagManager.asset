@@ -10,6 +10,9 @@ TagManager:
   - Germ
   - Sponge
   - Toy
+  - lettuce
+  - carrot
+  - spinach
   layers:
   - Default
   - TransparentFX
