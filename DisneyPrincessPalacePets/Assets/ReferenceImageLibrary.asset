@@ -23,7 +23,7 @@ MonoBehaviour:
     m_SerializedTextureGuid:
       m_GuidLow: 14160450789899253976
       m_GuidHigh: 64607863112277273
-    m_Size: {x: 0.3144737, y: 0.3}
+    m_Size: {x: 0.3, y: 0.28619248}
     m_SpecifySize: 1
-    m_Name: album
+    m_Name: petPrefab
     m_Texture: {fileID: 0}
