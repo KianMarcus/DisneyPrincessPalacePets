@@ -7,6 +7,7 @@ public class PetHunger : MonoBehaviour
     public int carrot;
     public int spinach;
     public BarUI barUI;
+    public int HungerCount = 0;
     public void Order()
     {
         lettuce = Random.Range(1, 4);
@@ -61,6 +62,7 @@ public class PetHunger : MonoBehaviour
             Debug.Log("All requirements met! Pet is full!");
             isFull = true;
             barUI.slider.value += 25;
+            HungerCount += 1;
         }
     }
     

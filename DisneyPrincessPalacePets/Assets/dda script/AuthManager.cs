@@ -13,6 +13,7 @@ public class AuthManager : MonoBehaviour
 
     public TMP_Text errorMessage;
     public TMP_InputField emailSignup;
+    public TMP_InputField usernameSignup;
     public TMP_InputField passwordSignup;
     public TMP_InputField emailLogin;
     public TMP_InputField passwordLogin;
@@ -106,7 +107,7 @@ private void AuthStateChangedHandler(object sender, EventArgs e)
                         Debug.Log("Signup successful for user: " + user.UserId);
                         ShowWelcome();
                         //create new player profile
-                        var player = new Player(emailSignup.text, "Princess", transform.position, 1);
+                        var player = new Player(emailSignup.text, usernameSignup.text, transform.position, 1);
 
                         //convert the player object to JSON
                         var json = JsonUtility.ToJson(player);

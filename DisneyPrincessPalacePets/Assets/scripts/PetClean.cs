@@ -9,7 +9,7 @@ public class PetClean : MonoBehaviour
     public int germsLeft = 5;
     public bool isClean = false;
     public BarUI barUI;
-    
+    public int CleanCount = 0;
     public void MakeDirty()
     {
         germCount = 0;
@@ -42,6 +42,7 @@ public class PetClean : MonoBehaviour
             Debug.Log("clean = true");
 
             barUI.slider.value += 25;
+            CleanCount += 1;
         }
     }
 }

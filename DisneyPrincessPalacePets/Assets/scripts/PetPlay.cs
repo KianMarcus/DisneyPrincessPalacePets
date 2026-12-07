@@ -5,6 +5,7 @@ public class PetPlay : MonoBehaviour
     public bool isEntertained = false;
     public ParticleSystem heartBurst;
     public BarUI barUI;
+    public int PlayCount = 0;
     void OnTriggerEnter(Collider other)
     {
         if (other.gameObject.tag == "Toy" && enabled == true)
@@ -15,6 +16,7 @@ public class PetPlay : MonoBehaviour
             Destroy(other.gameObject);
             isEntertained = true;
             barUI.slider.value += 25;
+            PlayCount += 1;
         }
     }
 
