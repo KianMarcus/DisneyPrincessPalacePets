@@ -1507,7 +1507,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 619355379}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ba63293f961b46a1a5b648e4ba02cfb5, type: 3}
   m_Name: 
@@ -1575,8 +1575,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit.Samples.StarterAssets::UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets.ObjectSpawner
   m_CameraToFace: {fileID: 2512387468973847745}
-  m_ObjectPrefabs:
-  - {fileID: 5550148044312998509, guid: cf8c8262fb1cd2941bae969b8696b0b7, type: 3}
+  m_ObjectPrefabs: []
   m_SpawnVisualizationPrefab: {fileID: 0}
   m_SpawnOptionIndex: -1
   m_OnlySpawnInView: 1
@@ -2138,11 +2137,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f2970a4f772341c4a91809652f27acdc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ButtonManager
-  carrotPrefab: {fileID: 5550148044312998509, guid: cf8c8262fb1cd2941bae969b8696b0b7, type: 3}
-  spinachPrefab: {fileID: 7871836671020666514, guid: 233c9f6de958bb4409dbadef0e557472, type: 3}
-  lettucePrefab: {fileID: 7438098134148099126, guid: 4c6153ddb0ccdfe4baf3c486e67f1bc8, type: 3}
-  spongePrefab: {fileID: 4843603636197489640, guid: 6cfe3d91e19afae4eaaabb39cf776c1f, type: 3}
-  toyPrefab: {fileID: 6505468859558843785, guid: 633746c4be3bfc747bb8a8cd3a05c48d, type: 3}
+  carrotPrefab: {fileID: 8886027251926575220, guid: 25e3bfd72db5f0642a563d40a310d337, type: 3}
+  spinachPrefab: {fileID: 8505570678689734382, guid: f6e583c51f1f2474796244c1983a7b64, type: 3}
+  lettucePrefab: {fileID: 7749167294366001529, guid: a4355ced2e7216e4f836b33f46b782bc, type: 3}
+  spongePrefab: {fileID: 7774392224743757452, guid: 45463236057606f46bc986258446990c, type: 3}
+  toyPrefab: {fileID: 3342942515252745753, guid: 9f956c0113274e24b8b6119583de0e63, type: 3}
   cameraTransform: {fileID: 2512387468973847774}
   spawnDistance: 0.4
 --- !u!4 &1353392306

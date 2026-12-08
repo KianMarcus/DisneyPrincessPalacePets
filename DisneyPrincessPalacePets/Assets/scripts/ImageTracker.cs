@@ -59,28 +59,30 @@ public class ImageTracker : MonoBehaviour
 
     void UpdateImage(ARTrackedImage trackedImage)
     {
-        if(trackedImage != null)
+        if (trackedImage != null)
         {
-            if (trackedImage.trackingState == TrackingState.Limited || trackedImage.trackingState == TrackingState.None)
+            // Only place content when the image is properly tracked
+            if (trackedImage.trackingState == TrackingState.Tracking)
             {
-                //Disable the associated content
-                spawnedPrefabs[trackedImage.referenceImage.name].transform.SetParent(null);
-                spawnedPrefabs[trackedImage.referenceImage.name].SetActive(false);
-            }
-            else if (trackedImage.trackingState == TrackingState.Tracking)
-            {
-                Debug.Log(trackedImage.gameObject.name + " is being tracked.");
-                //Enable the associated content
-                if(spawnedPrefabs[trackedImage.referenceImage.name].transform.parent != trackedImage.transform)
-                {
-                    Debug.Log("Enabling associated content: " + spawnedPrefabs[trackedImage.referenceImage.name].name);
-                    spawnedPrefabs[trackedImage.referenceImage.name].transform.SetParent(trackedImage.transform);
-                    spawnedPrefabs[trackedImage.referenceImage.name].transform.localPosition = spawnedObjects[spawnedPrefabs[trackedImage.referenceImage.name]].transform.localPosition;
-                    spawnedPrefabs[trackedImage.referenceImage.name].transform.localRotation = spawnedObjects[spawnedPrefabs[trackedImage.referenceImage.name]].transform.localRotation;
+                GameObject spawned = spawnedPrefabs[trackedImage.referenceImage.name];
 
-                    spawnedPrefabs[trackedImage.referenceImage.name].SetActive(true);
+                // CHANGED: only place it the first time (it stays hidden until it's placed)
+                if (spawned.activeSelf == false)
+                {
+                    Debug.Log("Placing " + spawned.name);
+                    GameObject original = spawnedObjects[spawned];
+
+                    // put it on the image, using the prefab's position/rotation
+                    spawned.transform.SetParent(trackedImage.transform);
+                    spawned.transform.localPosition = original.transform.localPosition;
+                    spawned.transform.localRotation = original.transform.localRotation;
+
+                    // CHANGED: unparent so it stays in the world when the image is out of view
+                    spawned.transform.SetParent(null);
+                    spawned.SetActive(true);
                 }
             }
+            // CHANGED: removed the Limited/None part that hid the content when you looked away
         }
     }
 }
