@@ -4928,8 +4928,8 @@ Transform:
   m_GameObject: {fileID: 6494435995302974405}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.791, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 2}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0.3, y: 0.3, z: 0.3}
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 775627009958350472}
@@ -5067,6 +5067,7 @@ MonoBehaviour:
   carrot: 0
   spinach: 0
   barUI: {fileID: 0}
+  HungerCount: 0
 --- !u!114 &7974947392062130045
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5086,6 +5087,7 @@ MonoBehaviour:
   germsLeft: 5
   isClean: 0
   barUI: {fileID: 0}
+  CleanCount: 0
 --- !u!114 &6723675718396955655
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5102,6 +5104,7 @@ MonoBehaviour:
   isEntertained: 0
   heartBurst: {fileID: 3708284096331766020}
   barUI: {fileID: 0}
+  PlayCount: 0
 --- !u!54 &3493879180775377031
 Rigidbody:
   m_ObjectHideFlags: 0

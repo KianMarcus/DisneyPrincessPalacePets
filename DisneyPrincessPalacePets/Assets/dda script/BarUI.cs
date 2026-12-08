@@ -8,7 +8,6 @@ public Slider slider;
 
     void Awake()
     {
-        slider = GetComponent<Slider>();
         slider.value = 0;
         slider.maxValue = 100;
     }
