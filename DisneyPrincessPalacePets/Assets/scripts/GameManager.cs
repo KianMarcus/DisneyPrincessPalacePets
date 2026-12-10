@@ -4,7 +4,8 @@ using UnityEngine.UI;
 
 
 public class GameManager : MonoBehaviour
-{
+{   
+    [SerializeField] AudioSource leveling;
     public int level = 1;
     public int taskDone = 0;
     public int taskPerLevel = 3;
@@ -32,6 +33,7 @@ public class GameManager : MonoBehaviour
         {
             level += 1;
             taskDone = 0;
+            leveling.Play();
             Debug.Log("Level up! Level ");
         }
 

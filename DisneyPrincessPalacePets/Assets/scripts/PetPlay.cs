@@ -1,6 +1,7 @@
 using UnityEngine;
 public class PetPlay : MonoBehaviour
-{
+{   
+    [SerializeField] AudioSource hearteffect;
     public bool toyNear = false;
     public bool isEntertained = false;
     public ParticleSystem heartBurst;
@@ -13,6 +14,7 @@ public class PetPlay : MonoBehaviour
             toyNear = true;
             Debug.Log("Toy activated");
             heartBurst.Play();
+            hearteffect.Play();
             Destroy(other.gameObject);
             isEntertained = true;
 

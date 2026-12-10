@@ -1,7 +1,8 @@
 using UnityEngine;
 
 public class ButtonManager : MonoBehaviour
-{
+{   
+    [SerializeField] AudioSource spawnfood;
     public GameObject carrotPrefab;
     public GameObject spinachPrefab;
     public GameObject lettucePrefab;
@@ -12,27 +13,33 @@ public class ButtonManager : MonoBehaviour
 
     // Buttons call these
     public void SpawnCarrot()
-    {
+    {   
+        spawnfood.Play();
         SpawnFood(carrotPrefab);
+
     }
 
     public void SpawnSpinach()
-    {
+    {   
+        spawnfood.Play();
         SpawnFood(spinachPrefab);
     }
 
     public void SpawnLettuce()
-    {
+    {   
+        spawnfood.Play();
         SpawnFood(lettucePrefab);
     }
 
     public void SpawnSponge()
-    {
+    {   
+        spawnfood.Play();
         SpawnFood(spongePrefab);
     }
 
     public void SpawnToy()
-    {
+    {   
+        spawnfood.Play();
         SpawnFood(toyPrefab);
     }
 

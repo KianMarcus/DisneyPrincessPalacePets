@@ -1,7 +1,7 @@
 using UnityEngine;
 
 public class Sponge : MonoBehaviour
-{
+{   [SerializeField] AudioSource washing;
     public PetClean petClean; 
 
     void Start()
@@ -17,6 +17,7 @@ public class Sponge : MonoBehaviour
         {
             Destroy(other.gameObject);   
             petClean.CleanGerm();       
+            washing.Play();
         }
     }
 }
