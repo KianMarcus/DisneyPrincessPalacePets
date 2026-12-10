@@ -17,7 +17,7 @@ GameObject:
   - component: {fileID: -3060048904546139936}
   m_Layer: 0
   m_Name: FishPrefab
-  m_TagString: Fish
+  m_TagString: fish
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0

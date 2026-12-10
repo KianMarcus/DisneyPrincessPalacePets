@@ -3,35 +3,43 @@ using TMPro;
 
 public class PetHunger : MonoBehaviour
 {
-    public bool isFull;
-    public int lettuce;
+    public bool isFull = true;
+    public int chicken;
     public int carrot;
-    public int spinach;
-    public TMP_Text lettuceText;
+    public int fish;
+    public TMP_Text chickenText;
     public TMP_Text carrotText;
-    public TMP_Text spinachText;
-    public BarUI barUI;
+    public TMP_Text fishText;
+
     public int HungerCount = 0;
+
+    public GameObject foodBubble;
+
+    void Start()
+    {
+        foodBubble.SetActive(false);
+    }
     public void Order()
     {
-        lettuce = Random.Range(1, 4);
-        UpdateLettuceText();
-        Debug.Log("lettuce requirement: " + lettuce);
+        chicken = Random.Range(1, 4);
+        UpdateChickenText();
+        Debug.Log("chicken requirement: " + chicken);
         carrot = Random.Range(1, 4);
         UpdateCarrotText();
         Debug.Log("carrot requirement: " + carrot);
-        spinach = Random.Range(1, 4);
-        UpdateSpinachText();
-        Debug.Log("spinach requirement: " + spinach);
+        fish = Random.Range(1, 4);
+        UpdateFishText();
+        Debug.Log("fish requirement: " + fish);
         isFull = false;
+        foodBubble.SetActive(true);
     }
 
     void OnTriggerEnter(Collider other)
     {
-        if (other.gameObject.tag == "lettuce")
+        if (other.gameObject.tag == "chicken")
         {
-            lettuce -=1;
-            UpdateLettuceText();
+            chicken -=1;
+            UpdateChickenText();
             Destroy(other.gameObject);
 
         }
@@ -42,21 +50,21 @@ public class PetHunger : MonoBehaviour
             Destroy(other.gameObject);
 
         }
-        else if (other.gameObject.tag == "spinach")
+        else if (other.gameObject.tag == "fish")
         {
-            spinach -=1;
-            UpdateSpinachText();
+            fish -=1;
+            UpdateFishText();
             Destroy(other.gameObject);
 
         }
         CheckRequirements();
     }
 
-    void UpdateLettuceText()
+    void UpdateChickenText()
     {
-        if (lettuceText != null)
+        if (chickenText != null)
         {
-            lettuceText.text = "x" + lettuce;
+            chickenText.text = "x" + chicken;
         }
     }
 
@@ -68,35 +76,36 @@ public class PetHunger : MonoBehaviour
         }
     }
 
-    void UpdateSpinachText()
+    void UpdateFishText()
     {
-        if (spinachText != null)
+        if (fishText != null)
         {
-            spinachText.text = "x" + spinach;
+            fishText.text = "x" + fish;
         }
     }
 
     void CheckRequirements()
     {
-        if (lettuce <= 0)
+        if (chicken <= 0)
         {
-            Debug.Log("lettuce requirement met!");
+            Debug.Log("chicken requirement met!");
         }
         if (carrot <= 0)
         {
             Debug.Log("carrot requirement met!");
         }
-        if (spinach <= 0)
+        if (fish <= 0)
         {
-            Debug.Log("spinach requirement met!");
+            Debug.Log("fish requirement met!");
         }
 
-        if (lettuce <= 0 && carrot <= 0 && spinach <= 0)
+        if (chicken <= 0 && carrot <= 0 && fish <= 0 && isFull == false)
         {
             Debug.Log("All requirements met! Pet is full!");
             isFull = true;
-            barUI.slider.value += 25;
+
             HungerCount += 1;
+            foodBubble.SetActive(false);
         }
     }
     

@@ -25,5 +25,5 @@ MonoBehaviour:
       m_GuidHigh: 64607863112277273
     m_Size: {x: 0.3, y: 0.28619248}
     m_SpecifySize: 1
-    m_Name: petPrefab
+    m_Name: Pet
     m_Texture: {fileID: 0}

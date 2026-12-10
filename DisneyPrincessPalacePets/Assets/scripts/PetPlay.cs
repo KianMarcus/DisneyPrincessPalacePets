@@ -4,7 +4,7 @@ public class PetPlay : MonoBehaviour
     public bool toyNear = false;
     public bool isEntertained = false;
     public ParticleSystem heartBurst;
-    public BarUI barUI;
+
     public int PlayCount = 0;
     void OnTriggerEnter(Collider other)
     {
@@ -15,7 +15,7 @@ public class PetPlay : MonoBehaviour
             heartBurst.Play();
             Destroy(other.gameObject);
             isEntertained = true;
-            barUI.slider.value += 25;
+
             PlayCount += 1;
         }
     }

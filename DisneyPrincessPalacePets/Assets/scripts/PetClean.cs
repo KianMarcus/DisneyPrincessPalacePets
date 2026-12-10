@@ -3,12 +3,11 @@ using UnityEngine;
 public class PetClean : MonoBehaviour
 {
     public GameObject germPrefab;
-    public float radius = 3f;
-    public float height = 3f;
+    public float radius = 2f;
     public int germCount = 0;
     public int germsLeft = 5;
     public bool isClean = false;
-    public BarUI barUI;
+
     public int CleanCount = 0;
     public void MakeDirty()
     {
@@ -22,10 +21,9 @@ public class PetClean : MonoBehaviour
         if (germCount < 5)
         {
             float randomX = Random.Range(-radius, radius);
-            float randomY = Random.Range(0f, height);
             float randomZ = Random.Range(-radius, radius);
 
-            Vector3 spawnPosition = transform.position + new Vector3(randomX, randomY, randomZ);
+            Vector3 spawnPosition = transform.position + new Vector3(randomX, 0f, randomZ);
 
             GameObject spawnedGerm = Instantiate(germPrefab, spawnPosition, Quaternion.identity);
 
@@ -41,7 +39,7 @@ public class PetClean : MonoBehaviour
             isClean = true;
             Debug.Log("clean = true");
 
-            barUI.slider.value += 25;
+
             CleanCount += 1;
         }
     }

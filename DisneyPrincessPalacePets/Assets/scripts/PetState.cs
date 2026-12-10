@@ -8,20 +8,22 @@ public class PetState : MonoBehaviour
 
     PetPlay petPlay;
 
-    public float hunger = 100f;
-    public float hungerdrop = 5f;
+    public float hunger = 60f;
+    public float hungerdrop = 2f;
     
-    public float cleanliness = 100f;
+    public float cleanliness = 80f;
     public float cleandrop = 2f;
 
     public float boredom = 100f;
-    public float boredrop = 1f;
+    public float boredrop = 2f;
     
     public float stateTimer = 0f;
     public float idleTime = 1f;
     public float walkTime = 3f;
 
-    public BarUI barUI;
+
+
+
     public void Start()
     {
         petMovement = GetComponent<PetMovement>();
@@ -115,11 +117,13 @@ public class PetState : MonoBehaviour
         if (state == State.Hungry && petHunger.isFull == true)
         {
             hunger = 100f;
+            GameManager.instance.TaskComplete();
             SetState(State.Idle);
         }
         if (state == State.Dirty && petClean.isClean == true)
         {
             cleanliness = 100f;
+            GameManager.instance.TaskComplete();
             SetState(State.Idle);
         }
 
@@ -128,6 +132,7 @@ public class PetState : MonoBehaviour
             boredom = 100f;
             petPlay.isEntertained = false;
             petPlay.enabled = false;
+            GameManager.instance.TaskComplete();
             SetState(State.Idle);
         }
 

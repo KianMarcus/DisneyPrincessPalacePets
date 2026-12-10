@@ -16,9 +16,10 @@ GameObject:
   - component: {fileID: 4235267749646229446}
   - component: {fileID: -3435940357999328414}
   - component: {fileID: 5979109892377064098}
+  - component: {fileID: 2560010416406001451}
   m_Layer: 0
   m_Name: SpongePrefab
-  m_TagString: Untagged
+  m_TagString: Sponge
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -114,7 +115,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 1
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 0.09081896, y: 0.035, z: 0.058847867}
   m_Center: {x: 0, y: 0.0175, z: 0}
@@ -321,3 +322,16 @@ MonoBehaviour:
   m_Elasticity: 0.15
   m_EnableElasticBreakLimit: 0
   m_ElasticBreakLimit: 0.5
+--- !u!114 &2560010416406001451
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7774392224743757452}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2e6bce0dbb651e4dbdc01e4834df26b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sponge
+  petClean: {fileID: 2132270603797178831, guid: e6700d80111c5ec469f65665f9279109, type: 3}

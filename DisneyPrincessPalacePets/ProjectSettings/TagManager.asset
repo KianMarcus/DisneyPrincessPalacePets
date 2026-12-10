@@ -4,8 +4,6 @@
 TagManager:
   serializedVersion: 3
   tags:
-  - Chicken
-  - Fish
   - Egg
   - Germ
   - Sponge
@@ -13,6 +11,8 @@ TagManager:
   - lettuce
   - carrot
   - spinach
+  - chicken
+  - fish
   layers:
   - Default
   - TransparentFX

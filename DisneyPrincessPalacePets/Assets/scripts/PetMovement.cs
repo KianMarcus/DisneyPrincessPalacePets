@@ -3,7 +3,7 @@ using UnityEngine;
 public class PetMovement : MonoBehaviour
 {
     public float moveSpeed = 2f;
-    public float range = 5f;
+    public float range = 2f;
 
     Vector3 target;
 
@@ -27,6 +27,7 @@ public class PetMovement : MonoBehaviour
     public void TargetLocation()
     {
         target = new Vector3(Random.Range(-range, range), transform.position.y, Random.Range(-range, range));
+        transform.LookAt(target);
     }
 
 

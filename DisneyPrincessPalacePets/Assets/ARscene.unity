@@ -2118,6 +2118,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1353392306}
   - component: {fileID: 1353392305}
+  - component: {fileID: 1353392307}
   m_Layer: 0
   m_Name: ButtonUiManager
   m_TagString: Untagged
@@ -2159,6 +2160,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1353392307
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1353392304}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9c701909cf0f9c478096ee1dbfa6719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameManager
+  level: 1
+  taskDone: 0
+  taskPerLevel: 3
+  levelBar: {fileID: 1200929454}
 --- !u!1 &1358140606
 GameObject:
   m_ObjectHideFlags: 0
@@ -2423,7 +2440,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 02cd229605d3bd648a727e17fb61ad26, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 27dcfd4833cf61e4096745354243bfd5, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -3120,7 +3137,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 9c5cdca36a01c104bb377a2fff1a6262, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 0cd3d2ab37dc6fe46a4938a9b76d289a, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -3938,7 +3955,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ImageTracker
   trackedImageManager: {fileID: 2512387470422636671}
   placeablePrefabs:
-  - {fileID: 6494435995302974405, guid: cf338c8aee577b84a90b9ef7e9d8b118, type: 3}
+  - {fileID: 2991160375723786530, guid: e6700d80111c5ec469f65665f9279109, type: 3}
 --- !u!114 &2512387470422636671
 MonoBehaviour:
   m_ObjectHideFlags: 0
