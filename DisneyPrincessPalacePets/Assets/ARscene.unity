@@ -4037,6 +4037,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2512387468973847745}
     - target: {fileID: 6605111590819766852, guid: 2b114fabf0186bc46a0158bddf833591, type: 3}
+      propertyPath: m_EnableUIInteraction
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6605111590819766852, guid: 2b114fabf0186bc46a0158bddf833591, type: 3}
       propertyPath: m_RaycastTriggerInteraction
       value: 2
       objectReference: {fileID: 0}
