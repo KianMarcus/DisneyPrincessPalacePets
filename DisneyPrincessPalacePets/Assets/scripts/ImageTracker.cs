@@ -18,6 +18,13 @@ public class ImageTracker : MonoBehaviour
 
     private string[] someArray = new string[]{"Image1", "Image2", "Image3"};
 
+    // CHANGED: remember when each image was first seen, so we can wait for tracking to settle
+    private Dictionary<string, float> firstSeenTime = new Dictionary<string, float>();
+
+    // how long (seconds) the image must be tracked before the pet is placed
+    [SerializeField]
+    private float waitBeforePlacing = 1.0f;
+
     private void Start()
     {
         if (trackedImageManager != null)
@@ -69,6 +76,17 @@ public class ImageTracker : MonoBehaviour
                 // CHANGED: only place it the first time (it stays hidden until it's placed)
                 if (spawned.activeSelf == false)
                 {
+                    // CHANGED: the first frames of image tracking are often wrong, so wait a bit
+                    string imageName = trackedImage.referenceImage.name;
+                    if (firstSeenTime.ContainsKey(imageName) == false)
+                    {
+                        firstSeenTime.Add(imageName, Time.time);
+                    }
+                    if (Time.time - firstSeenTime[imageName] < waitBeforePlacing)
+                    {
+                        return; // not stable yet, try again on the next update
+                    }
+
                     Debug.Log("Placing " + spawned.name);
                     GameObject original = spawnedObjects[spawned];
 
@@ -83,8 +101,34 @@ public class ImageTracker : MonoBehaviour
                     // start the ray 0.3 m out from the image, so it doesn't hit the wall the image is on
                     Vector3 rayStart = spawned.transform.position + trackedImage.transform.up * 0.3f;
 
-                    RaycastHit hit;
-                    if (Physics.Raycast(rayStart, Vector3.down, out hit, 10f))
+                    // CHANGED: start the ray at the camera's height, so it always starts above the floor
+                    // (even if the image's position was estimated too low)
+                    rayStart.y = Camera.main.transform.position.y;
+
+                    // CHANGED: get EVERY plane under the pet, not just the first one,
+                    // because AR sometimes makes several stacked planes for the same floor
+                    // (out of syllabus: RaycastAll returns all hits along the ray)
+                    RaycastHit[] hits = Physics.RaycastAll(rayStart, Vector3.down, 10f);
+
+                    bool foundFloor = false;
+                    RaycastHit hit = new RaycastHit();
+                    foreach (RaycastHit h in hits)
+                    {
+                        // only count AR planes (not other colliders)
+                        if (h.collider.GetComponentInParent<ARPlane>() == null) continue;
+
+                        // only count surfaces facing up (floor), not slopes/undersides
+                        if (h.normal.y < 0.9f) continue;
+
+                        // keep the lowest one = the floor
+                        if (foundFloor == false || h.point.y < hit.point.y)
+                        {
+                            hit = h;
+                            foundFloor = true;
+                        }
+                    }
+
+                    if (foundFloor)
                     {
                         Debug.Log("Ray hit: " + hit.collider.gameObject.name + " distance: " + hit.distance + " normal: " + hit.normal);
 

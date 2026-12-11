@@ -2604,7 +2604,6 @@ GameObject:
   - component: {fileID: 1700349789}
   - component: {fileID: 1700349788}
   - component: {fileID: 1700349787}
-  - component: {fileID: 1700349786}
   m_Layer: 5
   m_Name: GamePanel
   m_TagString: Untagged
@@ -2612,19 +2611,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1700349786
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1700349785}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: de85735638db5134eab5a4c4c2adabb4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BarUI
-  slider: {fileID: 1200929454}
 --- !u!114 &1700349787
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4724,6 +4710,7 @@ MonoBehaviour:
   trackedImageManager: {fileID: 2512387470422636671}
   placeablePrefabs:
   - {fileID: 2991160375723786530, guid: e6700d80111c5ec469f65665f9279109, type: 3}
+  waitBeforePlacing: 1
 --- !u!114 &2512387470422636671
 MonoBehaviour:
   m_ObjectHideFlags: 0
