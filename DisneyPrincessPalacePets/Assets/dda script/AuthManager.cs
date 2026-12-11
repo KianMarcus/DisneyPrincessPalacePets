@@ -61,18 +61,26 @@ public class AuthManager : MonoBehaviour
             .GetValueAsync()
             .ContinueWithOnMainThread(task =>
             {
-                isLoadingProfile = false;
-
                 if (task.IsFaulted || task.IsCanceled)
                 {
+                    isLoadingProfile = false;
                     Debug.LogError("Failed to load profile: " + task.Exception);
                     if (errorMessage != null) errorMessage.text = "Could not load your pet";
                     return;
                 }
 
                 DataSnapshot snapshot = task.Result;
+
+                // brand new account: nothing saved yet, so create it first
+                if (snapshot.Exists == false)
+                {
+                    CreateProfileThenEnterGame(userId);
+                    return;
+                }
+
+                isLoadingProfile = false;
                 petData = new PetData(
-                    ReadCount(snapshot, "level"),       // 0 if missing; GameManager turns 0 into level 1
+                    ReadCount(snapshot, "level"),
                     ReadCount(snapshot, "hungerCount"),
                     ReadCount(snapshot, "cleanCount"),
                     ReadCount(snapshot, "playCount"));
@@ -81,6 +89,38 @@ public class AuthManager : MonoBehaviour
                     + " hunger " + petData.hungerCount + " clean " + petData.cleanCount + " play " + petData.playCount);
 
                 // only now is petData ready for GameManager.Awake()
+                SceneManager.LoadScene("ARscene");
+            });
+    }
+
+    // Saves the starting values for a new account, then enters the game once the write is done
+    private void CreateProfileThenEnterGame(string userId)
+    {
+        Dictionary<string, object> newProfile = new Dictionary<string, object>();
+        newProfile["level"] = 1;
+        newProfile["hungerCount"] = 0;
+        newProfile["cleanCount"] = 0;
+        newProfile["playCount"] = 0;
+
+        FirebaseDatabase.DefaultInstance
+            .GetReference("users")
+            .Child(userId)
+            .UpdateChildrenAsync(newProfile)
+            .ContinueWithOnMainThread(task =>
+            {
+                isLoadingProfile = false;
+
+                if (task.IsFaulted || task.IsCanceled)
+                {
+                    Debug.LogError("Failed to create player profile: " + task.Exception);
+                    if (errorMessage != null) errorMessage.text = "Could not create your pet";
+                    return;
+                }
+
+                Debug.Log("Player profile created for user: " + userId);
+                petData = new PetData(1, 0, 0, 0);
+
+                // the profile is saved, so it's safe to leave the login scene now
                 SceneManager.LoadScene("ARscene");
             });
     }
