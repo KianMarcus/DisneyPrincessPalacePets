@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disney Princess Palace Pets — Auth</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-pink: #f9d8e9;
+            --dot-pink: #f2bfd9;
+            --card-bg: #fff5fa;
+            --card-shadow: #f5b8d7;
+            --plum: #8b5573;
+            --plum-dark: #6b3e57;
+            --mauve-btn: #8f5675;
+            --cta-pink: #ff8bc4;
+            --cta-shadow: #d9649f;
+            --text-main: #7a4b65;
+            --text-muted: #b995a8;
+            --dot-yellow: #ffd166;
+            --dot-green: #8ce99a;
+            --dot-pink: #ff8cc6;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+            background-color: var(--bg-pink);
+            background-image: url("images/bg.png");
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+            font-family: 'VT323', Tahoma, Arial, sans-serif;
+            color: var(--text-main);
+        }
+
+        .pixel-heading {
+            font-family: 'Press Start 2P', 'VT323', monospace;
+            letter-spacing: 1px;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 430px;
+            background: var(--card-bg);
+            border: 3px solid var(--plum);
+            border-radius: 26px;
+            padding: 24px 22px 26px;
+            box-shadow: 7px 9px 0px var(--card-shadow);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 14px;
+            border-bottom: 2.5px solid var(--plum);
+            margin-bottom: 18px;
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 20px;
+            color: var(--plum);
+            text-transform: uppercase;
+        }
+
+        .window-dots {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .window-dots span {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid var(--plum);
+            display: inline-block;
+        }
+
+        .window-dots .dot-y { background: var(--dot-yellow); }
+        .window-dots .dot-g { background: var(--dot-green); }
+        .window-dots .dot-p { background: var(--dot-pink); }
+
+        .mode-switch {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .mode-btn {
+            height: 44px;
+            border-radius: 12px;
+            border: 2.5px solid var(--plum);
+            background: #ffffff;
+            color: var(--plum);
+            font-family: 'Press Start 2P', monospace;
+            font-size: 11px;
+            cursor: pointer;
+            box-shadow: 0 3px 0 var(--card-shadow);
+            transition: transform 0.08s ease, background 0.12s ease;
+        }
+
+        .mode-btn.active {
+            background: var(--mauve-btn);
+            color: #ffffff;
+            box-shadow: 0 3px 0 var(--plum-dark);
+        }
+
+        .mode-btn:active {
+            transform: translateY(2px);
+        }
+
+        .field-box {
+            background: #fff9fc;
+            border: 2.5px solid var(--plum);
+            border-radius: 18px;
+            padding: 10px 14px 14px;
+            margin-bottom: 14px;
+            box-shadow: 4px 4px 0px var(--card-shadow);
+        }
+
+        .field-box.hidden {
+            display: none;
+        }
+
+        .field-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .field-label {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            color: var(--plum);
+            text-transform: uppercase;
+        }
+
+        .mini-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .mini-dots span {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            border: 1.5px solid var(--plum);
+            display: inline-block;
+        }
+
+        .mini-dots .dot-y { background: var(--dot-yellow); }
+        .mini-dots .dot-g { background: var(--dot-green); }
+        .mini-dots .dot-p { background: var(--dot-pink); }
+
+        .input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+            background: #ffffff;
+            border: 2px solid var(--plum);
+            border-radius: 8px;
+        }
+
+        .input-wrap input {
+            width: 100%;
+            border: none;
+            outline: none;
+            background: transparent;
+            padding: 9px 12px;
+            font-family: 'VT323', Tahoma, Arial, sans-serif;
+            font-size: 21px;
+            color: var(--plum-dark);
+        }
+
+        .input-wrap input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .input-wrap input[type="password"].has-toggle,
+        .input-wrap input[type="text"].has-toggle {
+            padding-right: 44px;
+        }
+
+        .eye-btn {
+            position: absolute;
+            right: 6px;
+            width: 30px;
+            height: 26px;
+            border: 2px solid var(--plum);
+            border-radius: 6px;
+            background: #fff5fa;
+            color: var(--plum);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+
+        .eye-btn:hover {
+            background: #ffe3f1;
+        }
+
+        .options-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 6px 2px 16px;
+            font-size: 17px;
+        }
+
+        .options-row.hidden {
+            display: none;
+        }
+
+        .remember-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--plum);
+        }
+
+        .remember-label input[type="checkbox"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--plum);
+            border-radius: 3px;
+            background: var(--dot-green);
+            cursor: pointer;
+            position: relative;
+            margin: 0;
+        }
+
+        .remember-label input[type="checkbox"]:not(:checked) {
+            background: #ffffff;
+        }
+
+        .remember-label input[type="checkbox"]:checked::after {
+            content: "✓";
+            position: absolute;
+            top: -2px;
+            left: 2px;
+            font-size: 13px;
+            font-weight: bold;
+            color: var(--plum-dark);
+        }
+
+        .forgot-link {
+            background: none;
+            border: none;
+            padding: 0;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: var(--plum);
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .forgot-link:hover {
+            color: var(--cta-shadow);
+        }
+
+        .submit-btn {
+            width: 100%;
+            height: 52px;
+            border-radius: 14px;
+            border: 2.5px solid var(--plum);
+            background: var(--cta-pink);
+            color: #ffffff;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 13px;
+            text-shadow: 0 2px 0 var(--cta-shadow);
+            box-shadow: 0 5px 0 var(--cta-shadow);
+            cursor: pointer;
+            transition: transform 0.08s ease;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            background: #ff99cb;
+        }
+
+        .submit-btn:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 var(--cta-shadow);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .status-msg {
+            margin-top: 14px;
+            min-height: 22px;
+            text-align: center;
+            font-size: 19px;
+            line-height: 1.25;
+            color: var(--plum-dark);
+        }
+
+        .status-msg.error {
+            color: #b52b65;
+        }
+
+        .status-msg.success {
+            color: #2d7a46;
+        }
+    </style>
+</head>
+<body>
+
+    <main class="auth-card" aria-live="polite">
+        <header class="card-header">
+            <h1 id="form-heading" class="card-title pixel-heading">LOGIN</h1>
+            <div class="window-dots" aria-hidden="true">
+                <span class="dot-y"></span>
+                <span class="dot-g"></span>
+                <span class="dot-p"></span>
+            </div>
+        </header>
+
+        <div class="mode-switch" role="tablist" aria-label="Authentication mode">
+            <button id="tab-login" type="button" class="mode-btn active" role="tab" aria-selected="true">LOGIN</button>
+            <button id="tab-signup" type="button" class="mode-btn" role="tab" aria-selected="false">SIGN UP</button>
+        </div>
+
+        <form id="auth-form" novalidate>
+            <!-- Username (shown in Sign Up mode) -->
+            <div id="username-box" class="field-box hidden">
+                <div class="field-top">
+                    <label for="username" class="field-label">USERNAME</label>
+                    <div class="mini-dots" aria-hidden="true">
+                        <span class="dot-y"></span>
+                        <span class="dot-g"></span>
+                        <span class="dot-p"></span>
+                    </div>
+                </div>
+                <div class="input-wrap">
+                    <input id="username" name="username" type="text" placeholder="starlight_kid" autocomplete="username">
+                </div>
+            </div>
+
+            <!-- Email -->
+            <div class="field-box">
+                <div class="field-top">
+                    <label for="email" class="field-label">EMAIL</label>
+                    <div class="mini-dots" aria-hidden="true">
+                        <span class="dot-y"></span>
+                        <span class="dot-g"></span>
+                        <span class="dot-p"></span>
+                    </div>
+                </div>
+                <div class="input-wrap">
+                    <input id="email" name="email" type="email" placeholder="you@pastelmail.net" autocomplete="email" required>
+                </div>
+            </div>
+
+            <!-- Password -->
+            <div class="field-box">
+                <div class="field-top">
+                    <label for="password" class="field-label">PASSWORD</label>
+                    <div class="mini-dots" aria-hidden="true">
+                        <span class="dot-y"></span>
+                        <span class="dot-g"></span>
+                        <span class="dot-p"></span>
+                    </div>
+                </div>
+                <div class="input-wrap">
+                    <input id="password" name="password" type="password" class="has-toggle" placeholder="min 6 characters" autocomplete="current-password" required>
+                    <button id="toggle-password" type="button" class="eye-btn" aria-label="Show password" aria-pressed="false">
+                        <svg id="eye-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Remember me & Forgot password (shown in Login mode) -->
+            <div id="login-options" class="options-row">
+                <label class="remember-label">
+                    <input id="remember-me" type="checkbox" checked>
+                    <span>REMEMBER ME</span>
+                </label>
+                <button id="forgot-password" type="button" class="forgot-link">FORGOT PASSWORD?</button>
+            </div>
+
+            <button id="submit-btn" type="submit" class="submit-btn">LOGIN &gt;&gt;</button>
+            <div id="status-msg" class="status-msg" role="status"></div>
+        </form>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import {
+            getAuth,
+            onAuthStateChanged,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            sendPasswordResetEmail,
+            updateProfile,
+            setPersistence,
+            browserLocalPersistence,
+            browserSessionPersistence
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import {
+            getDatabase,
+            ref,
+            set,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDmg_h5wTxMU3UqSPO7ui-D3Ut4sDzOuok",
+            authDomain: "disney-princess-palace-pets.firebaseapp.com",
+            databaseURL: "https://disney-princess-palace-pets-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "disney-princess-palace-pets",
+            storageBucket: "disney-princess-palace-pets.firebasestorage.app",
+            messagingSenderId: "390223590785",
+            appId: "1:390223590785:web:b42a1ed45f5def9763e480",
+            measurementId: "G-77XC95V4M5"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        let mode = "login"; // "login" | "signup"
+        let isRedirecting = false;
+
+        const formHeading = document.getElementById("form-heading");
+        const tabLogin = document.getElementById("tab-login");
+        const tabSignup = document.getElementById("tab-signup");
+        const usernameBox = document.getElementById("username-box");
+        const usernameInput = document.getElementById("username");
+        const emailInput = document.getElementById("email");
+        const passwordInput = document.getElementById("password");
+        const togglePasswordBtn = document.getElementById("toggle-password");
+        const loginOptions = document.getElementById("login-options");
+        const rememberMeCheckbox = document.getElementById("remember-me");
+        const forgotPasswordBtn = document.getElementById("forgot-password");
+        const authForm = document.getElementById("auth-form");
+        const submitBtn = document.getElementById("submit-btn");
+        const statusMsg = document.getElementById("status-msg");
+
+        function setStatus(message, type = "") {
+            statusMsg.textContent = message;
+            statusMsg.className = "status-msg" + (type ? ` ${type}` : "");
+        }
+
+        function setMode(nextMode) {
+            mode = nextMode;
+            const isSignup = mode === "signup";
+
+            formHeading.textContent = isSignup ? "SIGN UP" : "LOGIN";
+            submitBtn.textContent = isSignup ? "CREATE ACCOUNT +" : "LOGIN >>";
+
+            tabLogin.classList.toggle("active", !isSignup);
+            tabSignup.classList.toggle("active", isSignup);
+            tabLogin.setAttribute("aria-selected", String(!isSignup));
+            tabSignup.setAttribute("aria-selected", String(isSignup));
+
+            usernameBox.classList.toggle("hidden", !isSignup);
+            loginOptions.classList.toggle("hidden", isSignup);
+            passwordInput.setAttribute("autocomplete", isSignup ? "new-password" : "current-password");
+            setStatus("");
+        }
+
+        function goToIndex() {
+            if (isRedirecting) return;
+            isRedirecting = true;
+            window.location.replace("./index.html");
+        }
+
+        // If already signed in, go straight to index.html
+        onAuthStateChanged(auth, (user) => {
+            if (user && !isRedirecting) {
+                goToIndex();
+            }
+        });
+
+        tabLogin.addEventListener("click", () => setMode("login"));
+        tabSignup.addEventListener("click", () => setMode("signup"));
+
+        togglePasswordBtn.addEventListener("click", () => {
+            const showing = passwordInput.type === "text";
+            passwordInput.type = showing ? "password" : "text";
+            togglePasswordBtn.setAttribute("aria-pressed", String(!showing));
+            togglePasswordBtn.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+        });
+
+        forgotPasswordBtn.addEventListener("click", async () => {
+            const email = emailInput.value.trim();
+            if (!email) {
+                setStatus("Enter your email first to reset password.", "error");
+                emailInput.focus();
+                return;
+            }
+            try {
+                await sendPasswordResetEmail(auth, email);
+                setStatus("Password reset email sent! Check your inbox.", "success");
+            } catch (err) {
+                setStatus(friendlyError(err.code), "error");
+            }
+        });
+
+        function friendlyError(code) {
+            switch (code) {
+                case "auth/invalid-email":
+                    return "Please enter a valid email address.";
+                case "auth/invalid-credential":
+                case "auth/user-not-found":
+                case "auth/wrong-password":
+                    return "Invalid email or password.";
+                case "auth/email-already-in-use":
+                    return "That email is already registered. Try logging in.";
+                case "auth/weak-password":
+                    return "Password must be at least 6 characters.";
+                case "auth/too-many-requests":
+                    return "Too many attempts. Please wait a moment.";
+                default:
+                    return "Authentication failed. Please try again.";
+            }
+        }
+
+        authForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            setStatus("");
+
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+            const username = usernameInput.value.trim();
+
+            if (!email || !password) {
+                setStatus("Please fill in your email and password.", "error");
+                return;
+            }
+
+            if (password.length < 6) {
+                setStatus("Password must be at least 6 characters.", "error");
+                return;
+            }
+
+            if (mode === "signup" && !username) {
+                setStatus("Please enter a username.", "error");
+                usernameInput.focus();
+                return;
+            }
+
+            submitBtn.disabled = true;
+
+            try {
+                if (mode === "login") {
+                    const persistence = rememberMeCheckbox.checked
+                        ? browserLocalPersistence
+                        : browserSessionPersistence;
+                    await setPersistence(auth, persistence);
+                    await signInWithEmailAndPassword(auth, email, password);
+                    setStatus("Welcome back! Entering Palace Pets...", "success");
+                    goToIndex();
+                } else {
+                    await setPersistence(auth, browserLocalPersistence);
+                    const cred = await createUserWithEmailAndPassword(auth, email, password);
+                    await updateProfile(cred.user, { displayName: username });
+                    await set(ref(db, `users/${cred.user.uid}`), {
+                        username,
+                        email,
+                        petName: "Casey",
+                        createdAt: serverTimestamp()
+                    });
+                    setStatus("Account created! Entering Palace Pets...", "success");
+                    goToIndex();
+                }
+            } catch (err) {
+                setStatus(friendlyError(err.code), "error");
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

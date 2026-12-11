@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Disney Princess Palace Pets</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Tahoma, Arial, sans-serif;
+            background: #f9d8e9;
+            overflow: hidden;
+            color: #392342;
+            user-select: none;
+        }
+
+        #desktop {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+            background-color: #fffaf7;
+            /* Fallback pink checkerboard if background.png is transparent or loading */
+            background-image: 
+                linear-gradient(45deg, #fce2ef 25%, transparent 25%), 
+                linear-gradient(-45deg, #fce2ef 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #fce2ef 75%), 
+                linear-gradient(-45deg, transparent 75%, #fce2ef 75%);
+            background-size: 160px 160px;
+            background-position: 0 0, 0 80px, 80px -80px, -80px 0;
+        }
+
+        #desktop::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: url("images/background.png");
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+            z-index: 0;
+        }
+
+        /* Desktop Icons */
+        .icons {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .desktop-icon {
+            width: 85px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 15px;
+            color: #4a2a4d;
+            text-shadow: 1px 1px 0px #ffffff, -1px -1px 0px #ffffff;
+            padding: 4px;
+            border-radius: 4px;
+        }
+
+        .desktop-icon span {
+            display: block;
+            font-size: 40px;
+            margin-bottom: 4px;
+        }
+
+        .desktop-icon:hover {
+            background: rgba(255, 182, 222, 0.45);
+        }
+
+        /* Retro Windows */
+        .window {
+            position: absolute;
+            background: #fff9fc;
+            border: 3px solid #7d4b72;
+            box-shadow: 
+                inset 2px 2px 0px #ffffff,
+                inset -2px -2px 0px #d4a6c4,
+                4px 5px 0px rgba(125, 75, 114, 0.25);
+            z-index: 10;
+            display: none;
+        }
+
+        .titlebar {
+            background: linear-gradient(180deg, #ffbddf 0%, #f48cc3 100%);
+            padding: 6px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: bold;
+            font-size: 17px;
+            color: #3d1e3b;
+            cursor: move;
+            border-bottom: 2px solid #7d4b72;
+        }
+
+        .close {
+            background: #f5d8e8;
+            border-top: 2px solid #ffffff;
+            border-left: 2px solid #ffffff;
+            border-right: 2px solid #7d4b72;
+            border-bottom: 2px solid #7d4b72;
+            font-size: 15px;
+            font-weight: bold;
+            color: #3d1e3b;
+            width: 24px;
+            height: 24px;
+            line-height: 18px;
+            text-align: center;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .close:active {
+            border-top: 2px solid #7d4b72;
+            border-left: 2px solid #7d4b72;
+            border-right: 2px solid #ffffff;
+            border-bottom: 2px solid #ffffff;
+        }
+
+        .menu {
+            padding: 6px 12px;
+            background: #f6e6f0;
+            border-bottom: 2px solid #c99eb9;
+            font-size: 15px;
+            display: flex;
+            gap: 18px;
+        }
+
+        .content {
+            padding: 16px;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            background: linear-gradient(180deg, #ffffff 70%, #f7e6f0 100%);
+        }
+
+        /* Fake retro bottom scrollbar inside character windows */
+        .fake-scrollbar {
+            height: 20px;
+            background: #e8d3e0;
+            border-top: 2px solid #b589a4;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 4px;
+            font-size: 11px;
+            color: #6b4260;
+        }
+
+        .fake-thumb {
+            width: 35%;
+            height: 14px;
+            background: #f5e6ef;
+            border-top: 1px solid #fff;
+            border-left: 1px solid #fff;
+            border-right: 1px solid #8c5c7c;
+            border-bottom: 1px solid #8c5c7c;
+        }
+
+        .cat {
+            width: 48%;
+            max-height: 240px;
+            object-fit: contain;
+        }
+
+        .description {
+            flex: 1;
+            font-size: 15px;
+            line-height: 1.45;
+        }
+
+        .description h3 {
+            font-size: 17px;
+            margin: 0 0 8px;
+            font-weight: bold;
+        }
+
+        .line {
+            border-top: 2px dashed #b589a4;
+            margin: 12px 0;
+        }
+
+        .pink {
+            color: #e0529c;
+            font-weight: bold;
+        }
+
+        /* Window Positions matching reference layout */
+        #character {
+            top: 4%;
+            left: 14%;
+            width: 440px;
+        }
+
+        #info {
+            top: 14%;
+            right: 3%;
+            width: 450px;
+        }
+
+        #home {
+            bottom: 65px;
+            left: 3%;
+            width: 380px;
+        }
+
+        #home .content {
+            padding: 0;
+            background: #fff;
+        }
+
+        #home img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* Floating Giant Casey Mascot at Bottom Center */
+        .floating-mascot {
+            position: absolute;
+            bottom: 52px;
+            left: 47%;
+            width: 250px;
+            z-index: 35;
+            pointer-events: none;
+            filter: drop-shadow(0 6px 10px rgba(125, 75, 114, 0.25));
+        }
+
+        /* Retro Bottom Taskbar */
+        .taskbar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 46px;
+            background: linear-gradient(180deg, #ffe3f1 0%, #f5bddb 100%);
+            border-top: 3px solid #ffffff;
+            box-shadow: 0 -2px 0 #9e658e;
+            display: flex;
+            align-items: center;
+            padding: 4px 8px;
+            gap: 8px;
+            z-index: 100;
+        }
+
+        .task {
+            height: 34px;
+            padding: 0 16px;
+            background: linear-gradient(180deg, #fff5fa 0%, #f2d0e3 100%);
+            border-top: 2px solid #ffffff;
+            border-left: 2px solid #ffffff;
+            border-right: 2px solid #8c5c7c;
+            border-bottom: 2px solid #8c5c7c;
+            cursor: pointer;
+            font-size: 15px;
+            font-family: Tahoma, Arial, sans-serif;
+            color: #3d1e3b;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .task:hover {
+            background: #ffe6f3;
+        }
+
+        .task:active {
+            border-top: 2px solid #8c5c7c;
+            border-left: 2px solid #8c5c7c;
+            border-right: 2px solid #ffffff;
+            border-bottom: 2px solid #ffffff;
+        }
+
+        .start {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .clock {
+            margin-left: auto;
+            height: 34px;
+            padding: 0 14px;
+            background: #f7dce9;
+            border-top: 2px solid #9e658e;
+            border-left: 2px solid #9e658e;
+            border-right: 2px solid #ffffff;
+            border-bottom: 2px solid #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+        }
+
+        @media(max-width: 850px) {
+            .window {
+                width: 90% !important;
+                left: 5% !important;
+                right: auto !important;
+                top: 6% !important;
+            }
+            .floating-mascot {
+                width: 150px;
+                left: auto;
+                right: 10px;
+            }
+            .task {
+                padding: 0 8px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="desktop">
+
+    <!-- Desktop Icons -->
+    <div class="icons">
+        <div class="desktop-icon" onclick="openWindow('recycle')">
+            <span>🗑️</span>
+
+            Recycle Bin
+        </div>
+
+        <div class="desktop-icon" onclick="openWindow('character')">
+            <span>📁</span>
+            My Stuff
+        </div>
+
+        <div class="desktop-icon" onclick="openWindow('home')">
+            <span>🏠</span>
+            Home
+        </div>
+
+        <div class="desktop-icon" onclick="openWindow('info')">
+            <span>⭐</span>
+            Game Center
+        </div>
+    </div>
+
+    <!-- My Character Window -->
+    <div class="window" id="character">
+        <div class="titlebar">
+            <span>⭐ My Character</span>
+            <button class="close" onclick="closeWindow('character')">✕</button>
+        </div>
+        <div class="menu">
+            <span>File</span>
+            <span>Edit</span>
+            <span>Help</span>
+        </div>
+        <div class="content">
+            <img src="images/cat.png" class="cat" alt="Casey">
+            <div class="description">
+                <h3>« Name: Casey</h3>
+                <h3>« Feature: Cute Cat</h3>
+                <div class="line"></div>
+                A playful and curious kitty who loves to explore! ♡
+                <div class="line"></div>
+                <span class="pink">♡ Loves:</span> naps, pretty things and new adventures!
+            </div>
+        </div>
+        <div class="fake-scrollbar">
+            <span>◀</span>
+            <div class="fake-thumb"></div>
+            <span>▶</span>
+        </div>
+    </div>
+
+    <!-- Casey - Character Info Window -->
+    <div class="window" id="info">
+        <div class="titlebar">
+            <span>⭐ Casey – Character Info</span>
+            <button class="close" onclick="closeWindow('info')">✕</button>
+        </div>
+        <div class="menu">
+            <span>File</span>
+            <span>Edit</span>
+            <span>Help</span>
+        </div>
+        <div class="content">
+            <img src="images/cat.png" class="cat" alt="Casey">
+            <div class="description">
+                <h3>« Name: Casey</h3>
+                <h3>« Feature: Sleepy Kitty</h3>
+                <div class="line"></div>
+                <div class="pink" style="font-size: 17px; margin-bottom: 4px;">Fun Facts:</div>
+                <h5>Casey always finds the coziest spot to relax!</h5>
+                <h5>Cats sleep 12 to 16 hours a day!</h5>
+            </div>
+        </div>
+        <div class="fake-scrollbar">
+            <span>◀</span>
+            <div class="fake-thumb"></div>
+            <span>▶</span>
+        </div>
+    </div>
+
+    <!-- My Home Window -->
+    <div class="window" id="home">
+        <div class="titlebar">
+            <span>🏠 My Home</span>
+            <button class="close" onclick="closeWindow('home')">✕</button>
+        </div>
+        <div class="content">
+            <img src="images/home.png" alt="Room">
+        </div>
+    </div>
+
+    <!-- Recycle Bin Window -->
+    <div class="window" id="recycle">
+        <div class="titlebar">
+            <span>🗑️ Recycle Bin</span>
+            <button class="close" onclick="closeWindow('recycle')">✕</button>
+        </div>
+        <div class="content" style="flex-direction: column; align-items: flex-start; gap: 10px;">
+            <p id="recycle-status" style="margin: 0;">Your Recycle Bin is empty! ♡</p>
+            <button id="delete-user-data-btn" type="button" class="task" style="background: #ffd6e7; color: #8a2be2;">
+                🗑️ Delete My Data
+            </button>
+        </div>
+    </div>
+
+    <!-- Floating Mascot on Desktop -->
+    <img src="images/cat2.png" class="floating-mascot" alt="Casey Mascot">
+
+    <!-- Bottom Taskbar -->
+    <div class="taskbar">
+        <button class="task start" onclick="openWindow('character')">
+            ⭐ Start
+        </button>
+
+        <button class="task" onclick="openWindow('character')">
+            🐾 My Character
+        </button>
+
+        <button class="task" onclick="openWindow('home')">
+            🏠 My Home
+        </button>
+
+        <button class="task" onclick="openWindow('info')">
+            ♡ Casey
+        </button>
+
+        <button id="logout-btn" type="button" class="task">
+            🔒 Log Out
+        </button>
+
+        <div class="clock">
+            🔊 <span id="clock">10:32 AM</span>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function openWindow(id) {
+        const win = document.getElementById(id);
+        win.style.display = "block";
+        bringToFront(win);
+    }
+
+    function closeWindow(id) {
+        document.getElementById(id).style.display = "none";
+    }
+
+    let highestZ = 20;
+    function bringToFront(win) {
+        highestZ++;
+        win.style.zIndex = highestZ;
+    }
+
+    // Make windows draggable
+    document.querySelectorAll(".window").forEach(win => {
+        const bar = win.querySelector(".titlebar");
+
+        bar.addEventListener("pointerdown", function(e) {
+            if (e.target.closest("button")) return;
+            bringToFront(win);
+
+            const rect = win.getBoundingClientRect();
+            const offsetX = e.clientX - rect.left;
+            const offsetY = e.clientY - rect.top;
+
+            function move(e) {
+                win.style.left = (e.clientX - offsetX) + "px";
+                win.style.top = (e.clientY - offsetY) + "px";
+                win.style.right = "auto";
+                win.style.bottom = "auto";
+            }
+
+            function stop() {
+                window.removeEventListener("pointermove", move);
+                window.removeEventListener("pointerup", stop);
+            }
+
+            window.addEventListener("pointermove", move);
+            window.addEventListener("pointerup", stop);
+        });
+    });
+
+    // Live Clock
+    function updateClock() {
+        const now = new Date();
+        document.getElementById("clock").textContent =
+            now.toLocaleTimeString("en-SG", {
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // Open main windows on load
+    window.onload = function() {
+        openWindow("character");
+        openWindow("home");
+        openWindow("info");
+    };
+</script>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import { getDatabase, ref, get, remove } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyDmg_h5wTxMU3UqSPO7ui-D3Ut4sDzOuok",
+        authDomain: "disney-princess-palace-pets.firebaseapp.com",
+        databaseURL: "https://disney-princess-palace-pets-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "disney-princess-palace-pets",
+        storageBucket: "disney-princess-palace-pets.firebasestorage.app",
+        messagingSenderId: "390223590785",
+        appId: "1:390223590785:web:b42a1ed45f5def9763e480",
+        measurementId: "G-77XC95V4M5"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    await auth.authStateReady();
+
+    if (!auth.currentUser) {
+        window.location.replace("./login.html");
+    }
+
+    onAuthStateChanged(auth, (user) => {
+        if (!user) {
+            window.location.replace("./login.html");
+        }
+    });
+
+    const deleteBtn = document.getElementById("delete-user-data-btn");
+    const recycleStatus = document.getElementById("recycle-status");
+
+    deleteBtn.addEventListener("click", async () => {
+        const user = auth.currentUser;
+        if (!user) {
+            window.location.replace("./login.html");
+            return;
+        }
+
+        const confirmed = window.confirm("Delete your saved Palace Pets user data and sign out?");
+        if (!confirmed) return;
+
+        deleteBtn.disabled = true;
+        recycleStatus.textContent = "Deleting your data...";
+
+        try {
+            await remove(ref(db, `users/${user.uid}`));
+            await signOut(auth);
+            window.location.replace("./login.html");
+        } catch (err) {
+            console.error("Failed to delete user data:", err);
+            recycleStatus.textContent = "Could not delete data. Check database rules.";
+            deleteBtn.disabled = false;
+        }
+    });
+
+    const logoutBtn = document.getElementById("logout-btn");
+
+    logoutBtn.addEventListener("click", async () => {
+        logoutBtn.disabled = true;
+        try {
+            await signOut(auth);
+            window.location.replace("./login.html");
+        } catch (err) {
+            console.error("Failed to log out:", err);
+            logoutBtn.disabled = false;
+        }
+    });
+</script>
+
+</body>
+</html>
