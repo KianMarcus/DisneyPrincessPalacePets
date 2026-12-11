@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class PetMovement : MonoBehaviour
 {
-    public float moveSpeed = 2f;
+    public float moveSpeed = 0.5f;
     public float range = 2f;
 
     Vector3 target;
