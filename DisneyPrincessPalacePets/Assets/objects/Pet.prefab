@@ -5712,7 +5712,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2a2d4cc9b64187e42a81b9e7acb5abab, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PetHunger
-  eatfood: {fileID: 8987788138997836627}
+  eat: {fileID: 8987788138997836627}
   isFull: 1
   chicken: 0
   carrot: 0
@@ -5751,7 +5751,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe5a9e88fee84fd4bbce9e0c228b209e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PetPlay
-  hearteffect: {fileID: 0}
   toyNear: 0
   isEntertained: 0
   heartBurst: {fileID: 7983891584959030629}

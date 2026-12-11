@@ -3,9 +3,8 @@ using TMPro;
 
 public class PetHunger : MonoBehaviour
 {  
-    [SerializeField] AudioSource eatchicken;
-    [SerializeField] AudioSource eatcarrot;
-    [SerializeField] AudioSource eatfish;
+    [SerializeField] AudioSource eat;
+
     public bool isFull = true;
     public int chicken;
     public int carrot;
@@ -42,7 +41,7 @@ public class PetHunger : MonoBehaviour
         if (other.gameObject.tag == "chicken")
         {
             chicken -=1;
-            eatchicken.Play();
+            eat.Play();
             UpdateChickenText();
             Destroy(other.gameObject);
 
@@ -50,7 +49,7 @@ public class PetHunger : MonoBehaviour
         else if (other.gameObject.tag == "carrot")
         {
             carrot -=1;
-            eatcarrot.Play();
+            eat.Play();
             UpdateCarrotText();
             Destroy(other.gameObject);
 
@@ -58,7 +57,7 @@ public class PetHunger : MonoBehaviour
         else if (other.gameObject.tag == "fish")
         {
             fish -=1;
-            eatfish.Play();
+            eat.Play();
             UpdateFishText();
             Destroy(other.gameObject);
 
