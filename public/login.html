@@ -38,9 +38,6 @@
             padding: 24px 16px;
             background-color: var(--bg-pink);
             background-image: url("images/bg.png");
-            background-size: cover;
-            background-repeat: no-repeat;
-            background-position: center;
             font-family: 'VT323', Tahoma, Arial, sans-serif;
             color: var(--text-main);
         }
@@ -447,7 +444,7 @@
         const auth = getAuth(app);
         const db = getDatabase(app);
 
-        let mode = "login"; // "login" | "signup"
+        let mode = "login";
         let isRedirecting = false;
 
         const formHeading = document.getElementById("form-heading");
@@ -494,7 +491,6 @@
             window.location.replace("./index.html");
         }
 
-        // If already signed in, go straight to index.html
         onAuthStateChanged(auth, (user) => {
             if (user && !isRedirecting) {
                 goToIndex();
@@ -588,6 +584,10 @@
                         username,
                         email,
                         petName: "Casey",
+                        cleanCount: 0,
+                        hungerCount: 0,
+                        level: 1,
+                        playCount: 0,
                         createdAt: serverTimestamp()
                     });
                     setStatus("Account created! Entering Palace Pets...", "success");

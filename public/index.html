@@ -23,7 +23,6 @@
             position: relative;
             overflow: hidden;
             background-color: #fffaf7;
-            /* Fallback pink checkerboard if background.png is transparent or loading */
             background-image: 
                 linear-gradient(45deg, #fce2ef 25%, transparent 25%), 
                 linear-gradient(-45deg, #fce2ef 25%, transparent 25%), 
@@ -143,7 +142,6 @@
             background: linear-gradient(180deg, #ffffff 70%, #f7e6f0 100%);
         }
 
-        /* Fake retro bottom scrollbar inside character windows */
         .fake-scrollbar {
             height: 20px;
             background: #e8d3e0;
@@ -194,7 +192,7 @@
             font-weight: bold;
         }
 
-        /* Window Positions matching reference layout */
+        /* Window Positions */
         #character {
             top: 4%;
             left: 14%;
@@ -224,7 +222,7 @@
             display: block;
         }
 
-        /* Floating Giant Casey Mascot at Bottom Center */
+        /* Floating Mascot */
         .floating-mascot {
             position: absolute;
             bottom: 52px;
@@ -327,7 +325,6 @@
     <div class="icons">
         <div class="desktop-icon" onclick="openWindow('recycle')">
             <span>🗑️</span>
-
             Recycle Bin
         </div>
 
@@ -393,9 +390,11 @@
                 <h3>« Name: Casey</h3>
                 <h3>« Feature: Sleepy Kitty</h3>
                 <div class="line"></div>
-                <div class="pink" style="font-size: 17px; margin-bottom: 4px;">Fun Facts:</div>
-                <h5>Casey always finds the coziest spot to relax!</h5>
-                <h5>Cats sleep 12 to 16 hours a day!</h5>
+                <div class="pink" style="font-size: 17px; margin-bottom: 4px;">Stats:</div>
+                <h5 id="Level">Level: 1</h5>
+                <h5 id="Eaten">Eaten: 0</h5>
+                <h5 id="Bathed">Bathed: 0</h5>
+                <h5 id="Played">Played: 0</h5>
             </div>
         </div>
         <div class="fake-scrollbar">
@@ -452,7 +451,7 @@
         </button>
 
         <button id="logout-btn" type="button" class="task">
-            🔒 Log Out
+            🔒 Logout
         </button>
 
         <div class="clock">
@@ -479,7 +478,6 @@
         win.style.zIndex = highestZ;
     }
 
-    // Make windows draggable
     document.querySelectorAll(".window").forEach(win => {
         const bar = win.querySelector(".titlebar");
 
@@ -508,7 +506,6 @@
         });
     });
 
-    // Live Clock
     function updateClock() {
         const now = new Date();
         document.getElementById("clock").textContent =
@@ -520,7 +517,6 @@
     updateClock();
     setInterval(updateClock, 1000);
 
-    // Open main windows on load
     window.onload = function() {
         openWindow("character");
         openWindow("home");
@@ -531,7 +527,7 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-    import { getDatabase, ref, get, remove } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+    import { getDatabase, ref, remove, onValue, set } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyDmg_h5wTxMU3UqSPO7ui-D3Ut4sDzOuok",
@@ -548,15 +544,77 @@
     const auth = getAuth(app);
     const db = getDatabase(app);
 
+    let unsubscribeStats = null;
+    let activeUid = null;
+
+    function renderStats(data = {}) {
+        const stats = {
+            level: data.level ?? 1,
+            hungerCount: data.hungerCount ?? 0,
+            cleanCount: data.cleanCount ?? 0,
+            playCount: data.playCount ?? 0
+        };
+
+        console.log("User stats:", stats);
+
+        document.getElementById("Level").textContent = `Level: ${stats.level}`;
+        document.getElementById("Eaten").textContent = `Eaten: ${stats.hungerCount}`;
+        document.getElementById("Bathed").textContent = `Bathed: ${stats.cleanCount}`;
+        document.getElementById("Played").textContent = `Played: ${stats.playCount}`;
+    }
+
+    function loadUserStats(uid) {
+        if (!uid || activeUid === uid) return;
+        activeUid = uid;
+
+        if (unsubscribeStats) {
+            unsubscribeStats();
+            unsubscribeStats = null;
+        }
+
+        const userRef = ref(db, `users/${uid}`);
+
+        unsubscribeStats = onValue(userRef, (snapshot) => {
+            if (!snapshot.exists()) {
+                const defaults = {
+                    cleanCount: 0,
+                    hungerCount: 0,
+                    level: 1,
+                    playCount: 0
+                };
+                renderStats(defaults);
+                set(userRef, defaults).catch((err) => {
+                    console.error("Failed to create default stats:", err);
+                });
+                return;
+            }
+
+            renderStats(snapshot.val());
+        }, (error) => {
+            console.error("Failed to load stats:", error);
+        });
+    }
+
     await auth.authStateReady();
 
     if (!auth.currentUser) {
         window.location.replace("./login.html");
+    } else {
+        loadUserStats(auth.currentUser.uid);
     }
 
     onAuthStateChanged(auth, (user) => {
         if (!user) {
+            activeUid = null;
+            if (unsubscribeStats) {
+                unsubscribeStats();
+                unsubscribeStats = null;
+            }
             window.location.replace("./login.html");
+        } else {
+            loadUserStats(user.uid);
+
+            console.log("User logged in:", user.uid, user.email);
         }
     });
 
