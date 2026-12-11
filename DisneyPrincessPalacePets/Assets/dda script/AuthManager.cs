@@ -5,6 +5,8 @@ using TMPro;
 using Firebase.Auth;
 using System;
 using Firebase;
+using UnityEngine.SceneManagement;
+using System.Collections.Generic;
 
 
 
@@ -19,26 +21,80 @@ public class AuthManager : MonoBehaviour
     public TMP_InputField passwordLogin;
     public GameObject errorPanel;
     public PanelManager panelManager;
+    public static PetData petData;
+    private static bool isLoadingProfile = false;
 
-public void Start()
-{
-    FirebaseAuth.DefaultInstance.StateChanged += AuthStateChangedHandler;
-
-}
-
-private void AuthStateChangedHandler(object sender, EventArgs e)
-{
-    if (FirebaseAuth.DefaultInstance.CurrentUser != null)
+    public void Start()
     {
-        //user is logged in
+        FirebaseAuth.DefaultInstance.StateChanged += AuthStateChangedHandler;
+        AuthStateChangedHandler(this, EventArgs.Empty); // handles a session saved from a previous run
+    }
+
+    private void OnDestroy()
+    {
+        // stops old handlers piling up each time you come back to the login scene
+        FirebaseAuth.DefaultInstance.StateChanged -= AuthStateChangedHandler;
+    }
+
+    private void AuthStateChangedHandler(object sender, EventArgs e)
+    {
+        var user = FirebaseAuth.DefaultInstance.CurrentUser;
+        if (user == null)
+        {
+            petData = null;
+            Debug.Log("not logged in");
+            return;
+        }
+
+        if (isLoadingProfile) return; // the event can fire more than once
+        isLoadingProfile = true;
+
         Debug.Log("User logged in");
-        //SceneManager.LoadScene("MainMenu");
+        LoadProfileThenEnterGame(user.UserId);
     }
-    else
+
+    private void LoadProfileThenEnterGame(string userId)
     {
-        Debug.Log("not logged in");
+        FirebaseDatabase.DefaultInstance
+            .GetReference("users")
+            .Child(userId)                 // the whole user, not just "level"
+            .GetValueAsync()
+            .ContinueWithOnMainThread(task =>
+            {
+                isLoadingProfile = false;
+
+                if (task.IsFaulted || task.IsCanceled)
+                {
+                    Debug.LogError("Failed to load profile: " + task.Exception);
+                    if (errorMessage != null) errorMessage.text = "Could not load your pet";
+                    return;
+                }
+
+                DataSnapshot snapshot = task.Result;
+                petData = new PetData(
+                    ReadCount(snapshot, "level"),       // 0 if missing; GameManager turns 0 into level 1
+                    ReadCount(snapshot, "hungerCount"),
+                    ReadCount(snapshot, "cleanCount"),
+                    ReadCount(snapshot, "playCount"));
+
+                Debug.Log("Player profile loaded for user: " + userId + " level " + petData.petLevel
+                    + " hunger " + petData.hungerCount + " clean " + petData.cleanCount + " play " + petData.playCount);
+
+                // only now is petData ready for GameManager.Awake()
+                SceneManager.LoadScene("ARscene");
+            });
     }
-}
+
+    // Reads a saved number; if it's missing (new account), start at 0
+    private static int ReadCount(DataSnapshot snapshot, string key)
+    {
+        if (snapshot == null || !snapshot.HasChild(key))
+            return 0;
+
+        return Convert.ToInt32(snapshot.Child(key).Value); // the value comes back as a long
+    }
+
+
 
 
 
@@ -106,17 +162,12 @@ private void AuthStateChangedHandler(object sender, EventArgs e)
                         errorMessage.text = "Sign up successful";
                         Debug.Log("Signup successful for user: " + user.UserId);
                         ShowWelcome();
-                        //create new player profile
-                        var player = new Player(emailSignup.text, usernameSignup.text, transform.position, 1);
-
-                        //convert the player object to JSON
-                        var json = JsonUtility.ToJson(player);
-
+                        //create new player profile: level is stored as a plain int
                         FirebaseDatabase.DefaultInstance
-                            .GetReference("players")
+                            .GetReference("users")
                             .Child(user.UserId)
-                            .Child("XPlevel")
-                            .SetRawJsonValueAsync(json)
+                            .Child("level")
+                            .SetValueAsync(1)
                             .ContinueWithOnMainThread(saveTask =>
                             {
                                 if (saveTask.IsFaulted || saveTask.IsCanceled)
@@ -188,27 +239,7 @@ private void AuthStateChangedHandler(object sender, EventArgs e)
                     errorMessage.text = "Login successful";
                     Debug.Log("Login successful for user: " + user.UserId);
                     ShowWelcome();
-
-                    //load the player profile from the database
-                    FirebaseDatabase.DefaultInstance
-                        .GetReference("players")
-                        .Child(user.UserId)
-                        .Child("XPlevel")
-                        .GetValueAsync()
-                        .ContinueWithOnMainThread(task =>
-                        {
-                            if (task.IsFaulted)
-                            {
-                                Debug.Log(task.Exception);
-                                errorMessage.text = task.Exception.Message;
-                            }
-                            else
-                            {
-                                var json = task.Result.GetRawJsonValue();
-                                var player = JsonUtility.FromJson<Player>(json);
-                                Debug.Log("Player profile loaded for user: " + user.UserId);
-                            }
-                        });
+                    // the profile is loaded by AuthStateChangedHandler, which signing in triggers
                 }
             });
 
@@ -247,28 +278,43 @@ private void AuthStateChangedHandler(object sender, EventArgs e)
 
     }
 
-    public void SavePlayer()
+    public static void SavePlayer()
     {
-        Debug.Log("Save clicked");
-
         var user = FirebaseAuth.DefaultInstance.CurrentUser;
-        if (user == null)
+        if (user == null || GameManager.instance == null)
         {
-            Debug.LogError("Cannot save player: no user is signed in.");
+            Debug.LogError("Cannot save: no user signed in or no GameManager.");
             return;
         }
 
-        var xpManager = FindFirstObjectByType<XPManager>();
-        if (xpManager == null)
-        {
-            Debug.LogError("Cannot save progress: no XPManager exists in the scene.");
-            return;
-        }
+        GameManager gm = GameManager.instance;
+        petData = new PetData(gm.level, gm.hungerCount, gm.cleanCount, gm.playCount);
 
-        xpManager.SavePlayerXP();
+        // all four values in one write
+        // (out of syllabus: UpdateChildrenAsync only changes these keys and leaves anything else under the user alone)
+        Dictionary<string, object> saveData = new Dictionary<string, object>();
+        saveData["level"] = gm.level;
+        saveData["hungerCount"] = gm.hungerCount;
+        saveData["cleanCount"] = gm.cleanCount;
+        saveData["playCount"] = gm.playCount;
+
+        FirebaseDatabase.DefaultInstance
+            .GetReference("users")
+            .Child(user.UserId)
+            .UpdateChildrenAsync(saveData).ContinueWithOnMainThread(task =>
+            {
+                if (task.IsFaulted || task.IsCanceled)
+                {
+                    Debug.LogError("Failed to save player data: " + task.Exception);
+                    return;
+                }
+
+                Debug.Log("Player data saved for user: " + user.UserId + " level " + gm.level
+                    + " hunger " + gm.hungerCount + " clean " + gm.cleanCount + " play " + gm.playCount);
+            });
     }
 
-    public void DeletePlayer()
+    public static void DeletePlayer()
     {
         Debug.Log("Delete clicked");
 
@@ -280,7 +326,7 @@ private void AuthStateChangedHandler(object sender, EventArgs e)
         }
 
         FirebaseDatabase.DefaultInstance
-            .GetReference("players")
+            .GetReference("users")
             .Child(user.UserId)
             .RemoveValueAsync()
             .ContinueWithOnMainThread(task =>
@@ -294,7 +340,7 @@ private void AuthStateChangedHandler(object sender, EventArgs e)
                 Debug.Log("Player deleted.");
             });
     }
-    public void SignOut()
+    public static void SignOut()
     {
         FirebaseAuth.DefaultInstance.SignOut();
         Debug.Log("User signed out.");

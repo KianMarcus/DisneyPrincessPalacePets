@@ -18,7 +18,7 @@ public class PetPlay : MonoBehaviour
             Destroy(other.gameObject);
             isEntertained = true;
 
-            PlayCount += 1;
+            GameManager.instance.playCount += 1;
         }
     }
 

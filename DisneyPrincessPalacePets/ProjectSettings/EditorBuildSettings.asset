@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/FinalGamerecovered.unity
+    guid: 10a38a8cd2ef86b4cb9b15662376f7a2
+  - enabled: 1
     path: Assets/ARscene.unity
     guid: f78f6ed7321713c4ab9ad492b085f413
   - enabled: 0

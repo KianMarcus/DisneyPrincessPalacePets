@@ -9,6 +9,13 @@ public class PetClean : MonoBehaviour
     public bool isClean = false;
 
     public int CleanCount = 0;
+
+    void Start()
+    {
+        germCount = 0;
+        CleanCount = 0;
+    }
+    
     public void MakeDirty()
     {
         germCount = 0;
@@ -40,7 +47,7 @@ public class PetClean : MonoBehaviour
             Debug.Log("clean = true");
 
 
-            CleanCount += 1;
+            GameManager.instance.cleanCount += 1;
         }
     }
 }

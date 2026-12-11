@@ -2,7 +2,7 @@ using UnityEngine;
 using TMPro;
 
 public class PetHunger : MonoBehaviour
-{   [SerializeField] AudioSource spawnfood;
+{  
     [SerializeField] AudioSource eatchicken;
     [SerializeField] AudioSource eatcarrot;
     [SerializeField] AudioSource eatfish;
@@ -14,7 +14,7 @@ public class PetHunger : MonoBehaviour
     public TMP_Text carrotText;
     public TMP_Text fishText;
 
-    public int HungerCount = 0;
+    
 
     public GameObject foodBubble;
 
@@ -110,7 +110,7 @@ public class PetHunger : MonoBehaviour
             Debug.Log("All requirements met! Pet is full!");
             isFull = true;
 
-            HungerCount += 1;
+            GameManager.instance.hungerCount += 1;
             foodBubble.SetActive(false);
         }
     }
