@@ -5734,11 +5734,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PetClean
   germPrefab: {fileID: 713604029454867235, guid: b3854cf9e3722db45a924f50b28fe37a, type: 3}
-  radius: 2
+  radius: 0.5
   germCount: 0
-  germsLeft: -12
-  isClean: 1
-  CleanCount: 13
+  germsLeft: 5
+  isClean: 0
 --- !u!114 &844464480433907092
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5754,7 +5753,6 @@ MonoBehaviour:
   toyNear: 0
   isEntertained: 0
   heartBurst: {fileID: 7983891584959030629}
-  PlayCount: 0
 --- !u!82 &8987788138997836627
 AudioSource:
   m_ObjectHideFlags: 0
@@ -5767,7 +5765,7 @@ AudioSource:
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: feee11ede8d439a4eb6add6da6c694d3, type: 3}
-  m_PlayOnAwake: 1
+  m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
   Loop: 0

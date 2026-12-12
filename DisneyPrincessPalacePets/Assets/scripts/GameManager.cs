@@ -33,6 +33,8 @@ public class GameManager : MonoBehaviour
     public int cleanCount = 0;
     public int playCount = 0;
 
+    public GameObject winScreen;
+
 
     public Slider levelBar;
     public static GameManager instance;
@@ -65,8 +67,12 @@ public class GameManager : MonoBehaviour
             taskDone = 0;
             leveling.Play();
             Debug.Log("Level up! Level ");
+        
+            if (level ==2)
+            {
+                winScreen.SetActive(true);
+            }
         }
-
         UpdateLevelBar();
     }
 

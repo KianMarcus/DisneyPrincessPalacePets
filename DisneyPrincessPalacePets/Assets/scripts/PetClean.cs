@@ -1,20 +1,17 @@
 using UnityEngine;
+using UnityEngine.XR.ARFoundation;
 
 public class PetClean : MonoBehaviour
 {
     public GameObject germPrefab;
-    public float radius = 2f;
+    public float radius = 0.5f;
     public int germCount = 0;
     public int germsLeft = 5;
     public bool isClean = false;
 
-    public int CleanCount = 0;
 
-    void Start()
-    {
-        germCount = 0;
-        CleanCount = 0;
-    }
+
+
     
     public void MakeDirty()
     {
@@ -32,11 +29,21 @@ public class PetClean : MonoBehaviour
 
             Vector3 spawnPosition = transform.position + new Vector3(randomX, 0f, randomZ);
 
-            GameObject spawnedGerm = Instantiate(germPrefab, spawnPosition, Quaternion.identity);
-
-            germCount += 1;
+            // shoot a short ray down at the spot to see what's under it
+            RaycastHit hit;
+            if (Physics.Raycast(spawnPosition + Vector3.up * 0.3f, Vector3.down, out hit, 0.6f))
+            {
+                // only spawn if it's an AR plane, so the sponge can reach the germ
+                // (out of syllabus: GetComponentInParent looks for a script on the object or its parents)
+                if (hit.collider.GetComponentInParent<ARPlane>() != null)
+                {
+                    Instantiate(germPrefab, spawnPosition, Quaternion.identity);
+                    germCount += 1;
+                }
+            }
         }
     }
+
 
     public void CleanGerm()
     {

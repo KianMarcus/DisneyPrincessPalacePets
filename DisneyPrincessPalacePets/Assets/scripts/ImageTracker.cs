@@ -6,6 +6,7 @@ using UnityEngine.XR.ARSubsystems;
 
 public class ImageTracker : MonoBehaviour
 {
+    public FloorPlaneFilter floorFilter;
     [SerializeField]
     private ARTrackedImageManager trackedImageManager;
 
@@ -141,6 +142,7 @@ public class ImageTracker : MonoBehaviour
                         spawned.transform.LookAt(lookTarget);
 
                         spawned.SetActive(true); // only show the pet once it's standing on something
+                        floorFilter.locked = true; // the pet is on this floor now, so keep it
                     }
                     else
                     {
