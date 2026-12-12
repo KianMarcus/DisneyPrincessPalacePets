@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.XR.ARFoundation;
 
 // keeps only one AR plane (the floor) switched on, and hides the extra stacked ones
-// (out of syllabus: ARPlaneManager.trackables is the list of every plane AR has found)
+
 public class FloorPlaneFilter : MonoBehaviour
 {
     public ARPlaneManager planeManager;
@@ -12,7 +12,7 @@ public class FloorPlaneFilter : MonoBehaviour
 
     void Update()
     {
-        // ARCore merged our floor into another plane, so use that one
+        // ARCore merged floor into another plane
         if (floor != null && floor.subsumedBy != null)
         {
             floor = floor.subsumedBy;

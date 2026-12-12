@@ -34,7 +34,7 @@ public class PetClean : MonoBehaviour
             if (Physics.Raycast(spawnPosition + Vector3.up * 0.3f, Vector3.down, out hit, 0.6f))
             {
                 // only spawn if it's an AR plane, so the sponge can reach the germ
-                // (out of syllabus: GetComponentInParent looks for a script on the object or its parents)
+
                 if (hit.collider.GetComponentInParent<ARPlane>() != null)
                 {
                     Instantiate(germPrefab, spawnPosition, Quaternion.identity);
