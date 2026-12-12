@@ -1,16 +1,21 @@
 using UnityEngine;
 
+// Goes on the sponge: removes germs when the sponge touches them
+
+
 public class Sponge : MonoBehaviour
 {   [SerializeField] AudioSource washing;
     public PetClean petClean; 
+    // The pet's cleaning script, which counts the germs left
 
     void Start()
     {
-        // the slot can only hold the prefab asset, so find the real pet in the scene
-        // (out of syllabus: FindFirstObjectByType searches the scene for the first object with that script)
+        
+        // The sponge is a prefab, so its slot can't link to the pet in the scene
         petClean = FindFirstObjectByType<PetClean>();
     }
 
+    // Remove the germ, then tell PetClean that one is gone
     void OnTriggerEnter(Collider other)
     {
         if (other.gameObject.tag == "Germ")

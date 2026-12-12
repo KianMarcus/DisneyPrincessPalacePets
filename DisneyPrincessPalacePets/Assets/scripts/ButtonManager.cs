@@ -1,17 +1,26 @@
 using UnityEngine;
 
+
+// Spawns food, the sponge and the toy in front of the camera when the UI buttons are pressed
+
 public class ButtonManager : MonoBehaviour
 {   
+    //sound played when food is spawned
     [SerializeField] AudioSource spawnfood;
+
+    //spawned items
     public GameObject carrotPrefab;
     public GameObject spinachPrefab;
     public GameObject lettucePrefab;
     public GameObject spongePrefab;
     public GameObject toyPrefab;
+
+    //ar camera where player looks
     public Transform cameraTransform;
+    //distance from camera
     public float spawnDistance = 0.4f;
 
-    // Buttons call these
+    // Food spawning functions
     public void SpawnCarrot()
     {   
         spawnfood.Play();
@@ -43,7 +52,7 @@ public class ButtonManager : MonoBehaviour
         SpawnFood(toyPrefab);
     }
 
-
+    //camera and spawning logicc
     void SpawnFood(GameObject food)
     {
         Vector3 spawnPosition = cameraTransform.position + cameraTransform.forward * spawnDistance;

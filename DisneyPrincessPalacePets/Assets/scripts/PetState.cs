@@ -1,12 +1,18 @@
 using UnityEngine;
 
+// The ChangeTo functions decide WHEN to switch, and SetState decides WHAT happens
 public class PetState : MonoBehaviour
 {
+    // The other scripts on the pet, one for each job
     PetMovement petMovement;
     PetHunger petHunger;
     PetClean petClean;
 
     PetPlay petPlay;
+
+    // Pet stats: each one drops over time, and a task starts when it reaches 20
+    // The starting values are different so the order is Hungry, Dirty, then Bored
+    // The drop speeds are the same so that order keeps repeating
 
     public float hunger = 60f;
     public float hungerdrop = 2f;
@@ -17,6 +23,7 @@ public class PetState : MonoBehaviour
     public float boredom = 100f;
     public float boredrop = 2f;
     
+    // Used to switch between Idle and Walking
     public float stateTimer = 0f;
     public float idleTime = 1f;
     public float walkTime = 3f;
@@ -36,6 +43,8 @@ public class PetState : MonoBehaviour
 
     public void Update()
     {
+        // Stats only drop when the pet is Idle or Walking, so they pause during a task
+
         if (state == State.Idle || state == State.Walking)
         {
             hunger -= hungerdrop * Time.deltaTime;
@@ -51,8 +60,10 @@ public class PetState : MonoBehaviour
             boredom -= boredrop * Time.deltaTime;
         }
 
+        // Count how long the pet has been in this state
         stateTimer += Time.deltaTime;
 
+        // Check every frame if the pet should change state
         ChangetoHungry();
         ChangetoIdle();
         ChangetoDirty();
@@ -61,7 +72,9 @@ public class PetState : MonoBehaviour
 
     }
 
+    // The state the pet is in now
     public State state;
+    // Used so the pet can only be in one of these states at a time
     public enum State
     {
         Idle,
@@ -72,10 +85,11 @@ public class PetState : MonoBehaviour
 
     }
 
+     // Changes the state and runs what should happen in it
     public void SetState(State newState)
     {
         state = newState;
-        stateTimer = 0f;
+        stateTimer = 0f;    // restart the timer for the new state
 
         switch (newState)
         {
@@ -104,6 +118,7 @@ public class PetState : MonoBehaviour
 
     }
 
+    // Pet gets hungry when hunger reaches 20
     public void ChangetoHungry()
     {
         if (state != State.Hungry && hunger <= 20f)
@@ -112,6 +127,7 @@ public class PetState : MonoBehaviour
         }
     }
 
+    // Goes back to Idle when a task is finished or the walk is over
     public void ChangetoIdle()
     {
         if (state == State.Hungry && petHunger.isFull == true)
@@ -142,6 +158,7 @@ public class PetState : MonoBehaviour
         }
     }
 
+    // Pet gets dirty when cleanliness reaches 20
     public void ChangetoDirty()
     {
         if (state != State.Dirty && cleanliness <= 20f)
@@ -150,6 +167,7 @@ public class PetState : MonoBehaviour
         }
     }
 
+    // Pet gets bored when boredom reaches 20
     public void ChangetoBored()
     {
         if (state != State.Bored && boredom <= 20f)
@@ -158,6 +176,7 @@ public class PetState : MonoBehaviour
         }
     }
 
+    // Pet starts walking after standing still for long enough
     public void ChangeToWalking()
     {
         if (state == State.Idle && stateTimer >= idleTime)

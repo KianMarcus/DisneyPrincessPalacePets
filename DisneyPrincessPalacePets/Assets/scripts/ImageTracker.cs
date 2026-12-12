@@ -19,10 +19,10 @@ public class ImageTracker : MonoBehaviour
 
     private string[] someArray = new string[]{"Image1", "Image2", "Image3"};
 
-    // CHANGED: remember when each image was first seen, so we can wait for tracking to settle
+    // remember when each image was first seen, wait for tracking to settle
     private Dictionary<string, float> firstSeenTime = new Dictionary<string, float>();
 
-    // how long (seconds) the image must be tracked before the pet is placed
+    // how long the image must be tracked before the pet is placed
     [SerializeField]
     private float waitBeforePlacing = 1.0f;
 
@@ -74,10 +74,10 @@ public class ImageTracker : MonoBehaviour
             {
                 GameObject spawned = spawnedPrefabs[trackedImage.referenceImage.name];
 
-                // CHANGED: only place it the first time (it stays hidden until it's placed)
+                // only place it the first time (it stays hidden until it's placed)
                 if (spawned.activeSelf == false)
                 {
-                    // CHANGED: the first frames of image tracking are often wrong, so wait a bit
+                    // the first frames of image tracking are wrong, so wait a bit
                     string imageName = trackedImage.referenceImage.name;
                     if (firstSeenTime.ContainsKey(imageName) == false)
                     {
@@ -96,19 +96,18 @@ public class ImageTracker : MonoBehaviour
                     spawned.transform.localPosition = original.transform.localPosition;
                     spawned.transform.localRotation = original.transform.localRotation;
 
-                    // CHANGED: unparent so it stays in the world when the image is out of view
+                    //  unparent so it stays in the world when the image is out of view
                     spawned.transform.SetParent(null);
 
                     // start the ray 0.3 m out from the image, so it doesn't hit the wall the image is on
                     Vector3 rayStart = spawned.transform.position + trackedImage.transform.up * 0.3f;
 
-                    // CHANGED: start the ray at the camera's height, so it always starts above the floor
+                    // start the ray at the camera's height, so it always starts above the floor
                     // (even if the image's position was estimated too low)
                     rayStart.y = Camera.main.transform.position.y;
 
-                    // CHANGED: get EVERY plane under the pet, not just the first one,
-                    // because AR sometimes makes several stacked planes for the same floor
-                    // (out of syllabus: RaycastAll returns all hits along the ray)
+
+
                     RaycastHit[] hits = Physics.RaycastAll(rayStart, Vector3.down, 10f);
 
                     bool foundFloor = false;
@@ -136,7 +135,7 @@ public class ImageTracker : MonoBehaviour
                         spawned.transform.position = hit.point; // cat's pivot is at its feet
 
                         // keep the pet upright: turn it to face the camera, but don't tilt it
-                        // (out of syllabus: LookAt rotates an object to point at a position)
+
                         Vector3 lookTarget = Camera.main.transform.position;
                         lookTarget.y = spawned.transform.position.y; // same height, so it only turns left/right
                         spawned.transform.LookAt(lookTarget);
@@ -151,7 +150,7 @@ public class ImageTracker : MonoBehaviour
                     }
                 }
             }
-            // CHANGED: removed the Limited/None part that hid the content when you looked away
+
         }
     }
 }
