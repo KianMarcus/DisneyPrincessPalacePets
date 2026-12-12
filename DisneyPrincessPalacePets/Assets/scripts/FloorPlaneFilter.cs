@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.XR.ARFoundation;
 
-// keeps only one AR plane (the floor) switched on, and hides the extra stacked ones
+// keeps only one AR plane switched on, and hides the extra stacked ones
 
 public class FloorPlaneFilter : MonoBehaviour
 {

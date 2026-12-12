@@ -1,9 +1,13 @@
 using UnityEngine;
 using TMPro;
 
+// Handles the feeding task: picks what food the pet wants and checks when it is full
 public class PetHunger : MonoBehaviour
 {  
     [SerializeField] AudioSource eat;
+
+    // PetState reads this to know when the task is done
+    // Starts true so nothing is counted before the pet's first order
 
     public bool isFull = true;
     public int chicken;
@@ -16,11 +20,16 @@ public class PetHunger : MonoBehaviour
     
 
     public GameObject foodBubble;
-
+    
+    // Hide the bubble until the pet is hungry
+    // Out of syllabus: SetActive turns an object on or off
     void Start()
     {
         foodBubble.SetActive(false);
     }
+
+    // Called by PetState when the pet becomes Hungry
+    // Picks a new random order and shows it in the bubble
     public void Order()
     {
         chicken = Random.Range(1, 4);
@@ -36,6 +45,7 @@ public class PetHunger : MonoBehaviour
         foodBubble.SetActive(true);
     }
 
+    // Runs when something touches the pet
     void OnTriggerEnter(Collider other)
     {
         if (other.gameObject.tag == "chicken")
@@ -65,6 +75,7 @@ public class PetHunger : MonoBehaviour
         CheckRequirements();
     }
 
+    //Update numbers in function
     void UpdateChickenText()
     {
         if (chickenText != null)
@@ -89,6 +100,7 @@ public class PetHunger : MonoBehaviour
         }
     }
 
+    //Check if requirements to be full
     void CheckRequirements()
     {
         if (chicken <= 0)
@@ -103,6 +115,8 @@ public class PetHunger : MonoBehaviour
         {
             Debug.Log("fish requirement met!");
         }
+        
+        // All food eaten: the task is done
 
         if (chicken <= 0 && carrot <= 0 && fish <= 0 && isFull == false)
         {
