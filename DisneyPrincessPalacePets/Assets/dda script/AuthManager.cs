@@ -9,6 +9,7 @@ using UnityEngine.SceneManagement;
 using System.Collections.Generic;
 
 
+// Handles signup, login, logout, forget password, and saving/loading the pet's progress with Firebase
 
 public class AuthManager : MonoBehaviour
 {
@@ -21,21 +22,26 @@ public class AuthManager : MonoBehaviour
     public TMP_InputField passwordLogin;
     public GameObject errorPanel;
     public PanelManager panelManager;
+    // The progress loaded from Firebase. Static so it stays when the scene changes
+    // GameManager can read it in the game scene
     public static PetData petData;
     private static bool isLoadingProfile = false;
 
+    // the player logs in or out
     public void Start()
     {
         FirebaseAuth.DefaultInstance.StateChanged += AuthStateChangedHandler;
         AuthStateChangedHandler(this, EventArgs.Empty); // handles a session saved from a previous run
     }
 
+     // Stops old handlers piling up each time you come back to the login scene
     private void OnDestroy()
     {
         // stops old handlers piling up each time you come back to the login scene
         FirebaseAuth.DefaultInstance.StateChanged -= AuthStateChangedHandler;
     }
 
+    // Runs when the player logs in or out
     private void AuthStateChangedHandler(object sender, EventArgs e)
     {
         var user = FirebaseAuth.DefaultInstance.CurrentUser;
@@ -53,6 +59,7 @@ public class AuthManager : MonoBehaviour
         LoadProfileThenEnterGame(user.UserId);
     }
 
+    // Loads the player's progress from Firebase, then opens the game scene
     private void LoadProfileThenEnterGame(string userId)
     {
         FirebaseDatabase.DefaultInstance
@@ -137,12 +144,13 @@ public class AuthManager : MonoBehaviour
 
 
 
-
+    //Welcome panel
     public void ShowWelcome()
     {
         panelManager.ShowWelcome();
     }
 
+    // Makes a new account with the email and password typed in
     public void Signup()
         {
             //if (CheckInputs() == false) return;
@@ -223,6 +231,8 @@ public class AuthManager : MonoBehaviour
                 });
         }
 
+    //Logs in with the email and password typed in
+
     public void Login()
     {
         //if (CheckInputs() == false) return;
@@ -285,6 +295,7 @@ public class AuthManager : MonoBehaviour
 
     }
 
+    //emails a reset link to the email in the login box
     public void ForgetPassword()
     {
         if (emailLogin.text.Length == 0)
@@ -318,6 +329,7 @@ public class AuthManager : MonoBehaviour
 
     }
 
+    // Saves the progress to Firebase
     public static void SavePlayer()
     {
         var user = FirebaseAuth.DefaultInstance.CurrentUser;
@@ -354,6 +366,7 @@ public class AuthManager : MonoBehaviour
             });
     }
 
+    // Deletes the player's saved progress (the account itself stays)
     public static void DeletePlayer()
     {
         Debug.Log("Delete clicked");

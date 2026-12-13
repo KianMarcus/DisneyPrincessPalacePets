@@ -2,8 +2,10 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.XR.ARFoundation; // needed for ARSession
 
+// Buttons on the settings panel: save, logout and delete account
 public class SettingsUI : MonoBehaviour
 {
+    // Signs the player out and goes back to the login scene
     public void Logout()
     {
         AuthManager.SignOut();
@@ -12,6 +14,7 @@ public class SettingsUI : MonoBehaviour
         SceneManager.LoadScene("FinalGamerecovered");
     }
 
+    // Deletes the saved progress and goes back to the login scene
     public void DeleteAccount()
     {
         AuthManager.DeletePlayer();
@@ -21,7 +24,6 @@ public class SettingsUI : MonoBehaviour
     }
 
     // forget all the old planes, so the next login scans the floor from scratch
-    // (out of syllabus: ARSession.Reset clears everything AR has detected)
     void ResetAR()
     {
         ARSession session = FindFirstObjectByType<ARSession>();
@@ -31,6 +33,7 @@ public class SettingsUI : MonoBehaviour
         }
     }
 
+    // Saves the level and task counts to Firebase (the game does not autosave)
     public void SavePetData()
     {
         AuthManager.SavePlayer();
