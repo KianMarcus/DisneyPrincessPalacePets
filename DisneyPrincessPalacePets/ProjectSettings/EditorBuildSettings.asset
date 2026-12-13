@@ -12,17 +12,11 @@ EditorBuildSettings:
     path: Assets/Scenes/ARscene.unity
     guid: f78f6ed7321713c4ab9ad492b085f413
   - enabled: 0
-    path: Assets/Scenes/GameUI.unity
-    guid: 4755b35b590504809a7525fd2109c2e2
-  - enabled: 0
-    path: Assets/CodingSccene.unity
-    guid: e5b88019a7573bb4a9a395458887a061
-  - enabled: 0
-    path: Assets/Scenes/AR.unity
-    guid: c2d414ed337c9764b8c43d67f39d0986
-  - enabled: 0
-    path: Assets/UnityAuthUI/Scenes/UnityAuthUI.unity
+    path: Assets/Design/UnityAuthUI/Scenes/UnityAuthUI.unity
     guid: 61920f570721a94c525497662a8ec622
+  - enabled: 0
+    path: Assets/Scenes/PetAnimationScene.unity
+    guid: ed19075d804a3bc459e30876379abea0
   m_configObjects:
     UnityEditor.XR.ARCore.ARCoreSettings: {fileID: 11400000, guid: 6ee72d15cf39dd748a13eac57397b9af, type: 2}
     UnityEditor.XR.ARKit.ARKitSettings: {fileID: 11400000, guid: 0465d33c6aee55f44b0237db8b0e0259, type: 2}
