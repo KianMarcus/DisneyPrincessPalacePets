@@ -19,7 +19,7 @@ public class ButtonManager : MonoBehaviour
     public Transform cameraTransform;
     //distance from camera
     public float spawnDistance = 0.4f;
-
+    //.
     // Food spawning functions
     public void SpawnCarrot()
     {   
